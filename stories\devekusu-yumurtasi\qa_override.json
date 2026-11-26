@@ -1,0 +1,10 @@
+{
+  "satMul": 1,
+  "bloomMul": 1,
+  "contrastAdd": 0,
+  "liftAdd": [
+    0,
+    0,
+    0
+  ]
+}

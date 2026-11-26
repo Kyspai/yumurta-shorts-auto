@@ -1,0 +1,11 @@
+node_modules/
+engine/node_modules/
+.env
+stories/*/out/*.mp4
+stories/*/out/stills/
+stories/*/out/_qc_tmp/
+stories/*/voice/ham.wav
+stories/*/audio/music.wav
+stories/*/audio/sfx.wav
+stories/*/audio/mix.wav
+*.log
