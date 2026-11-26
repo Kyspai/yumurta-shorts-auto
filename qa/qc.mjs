@@ -203,7 +203,7 @@ async function runVisionCheck(storyDir) {
       text: `Bu kareler yumurta-stili bir Short videosundan alindi. Sadece kritik gorsel hata varsa listele: kesik sapka, yuzu kapatan altyazi, bos/siyah kare, eksik zemin. JSON dondur: {"ok": true/false, "issues": ["..."]}`
     });
     const res = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.8-flash',
       contents: [{ parts }],
       config: { responseMimeType: 'application/json' }
     });
