@@ -52,7 +52,7 @@ export async function extractWordTimings(wavPath, scriptPath, outJson) {
       const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
       const b64 = fs.readFileSync(wavPath).toString('base64');
       const res = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: [
           {
             parts: [
