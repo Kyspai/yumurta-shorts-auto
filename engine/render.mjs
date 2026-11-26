@@ -35,6 +35,7 @@ async function main() {
   const { server, url } = await startServer(0);
   const chromePath = findChrome();
 
+  const isCI = Boolean(process.env.CI || process.platform === 'linux');
   const browser = await puppeteer.launch({
     executablePath: chromePath,
     headless: 'new',
@@ -42,6 +43,7 @@ async function main() {
       '--no-sandbox',
       '--disable-setuid-sandbox',
       '--use-gl=angle',
+      ...(isCI ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : []),
       '--enable-webgl',
       '--ignore-gpu-blocklist',
       '--disable-dev-shm-usage'
