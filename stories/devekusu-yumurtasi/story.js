@@ -343,37 +343,44 @@ export async function setup(ctx) {
   });
 
   // =========================================================
-  // KAMERA YOLU (tum zamanlar kelimeye bagli)
+  // KAMERA YOLU (tum zamanlar kelimeye bagli + seamless loop)
   // =========================================================
+  const dur = ctx.words.length ? ctx.words[ctx.words.length - 1].end + 0.15 : 34;
   const tWide = Math.max(1.1, W(ANCHORS.wide));
   const tClimb = Math.max(2.6, W(ANCHORS.climb));
   const tBakin = Math.max(4.4, W(ANCHORS.bakin));
-  const tObj = Math.max(tBakin + 2.8, W(ANCHORS.objection));
-  const tProb = Math.max(tObj + 3.2, W(ANCHORS.problem));
-  const tSecret = Math.max(tProb + 4.5, W(ANCHORS.secret));
-  const tAnalogy = Math.max(tSecret + 3.0, W(ANCHORS.analogy));
-  const tReveal = Math.max(tAnalogy + 4.5, W(ANCHORS.reveal));
-  const tFinale = Math.max(tReveal + 4.0, W(ANCHORS.finale));
+  const tObj = Math.max(tBakin + 2.6, W(ANCHORS.objection));
+  const tProb = Math.max(tObj + 3.0, W(ANCHORS.problem));
+  const tSecret = Math.max(tProb + 4.2, W(ANCHORS.secret));
+  const tAnalogy = Math.max(tSecret + 2.8, W(ANCHORS.analogy));
+  const tReveal = Math.max(tAnalogy + 4.2, W(ANCHORS.reveal));
+  const tFinale = Math.max(tReveal + 3.4, W(ANCHORS.finale));
+  const tLoop = Math.max(tFinale + 1.4, dur - 0.15);
+
+  const START_POS = [0.1, 1.85, 3.15];
+  const START_LOOK = [0.1, 1.72, 0.2];
 
   const cp = new CamPath(
     [
       // Ilk 5 saniyede 4 ayri goruntu!
-      { t: 0, pos: [0.1, 1.85, 3.15], look: [0.1, 1.72, 0.2], fov: 48, creep: 0.28, drift: 0.06 },
-      { t: tWide + 0.45, move: 'glide', dur: 0.85, pos: [0.6, 2.4, 5.8], look: [0.1, 3.2, -1.0], fov: 60, creep: 0.28, drift: 0.12 },
-      { t: tClimb + 0.35, move: 'glide', dur: 1.1, pos: [2.1, 3.8, 3.9], look: [0.4, 6.2, -0.5], fov: 42, creep: 0.3, drift: 0.1 },
-      { t: tBakin + 0.15, move: 'whip', dur: 0.32, pos: [-0.8, 1.75, 4.4], look: [-0.2, 1.65, -0.2], fov: 50, creep: 0.26, drift: 0.12 },
+      { t: 0, pos: START_POS, look: START_LOOK, fov: 48, creep: 0.28, drift: 0.06 },
+      { t: tWide + 0.45, move: 'glide', dur: 0.85, pos: [0.6, 2.3, 5.4], look: [0.1, 2.8, -0.8], fov: 58, creep: 0.28, drift: 0.12 },
+      { t: tClimb + 0.35, move: 'glide', dur: 1.05, pos: [1.6, 2.9, 3.5], look: [0.65, 2.5, 0.15], fov: 42, creep: 0.3, drift: 0.1 },
+      { t: tBakin + 0.15, move: 'whip', dur: 0.32, pos: [-0.8, 1.75, 4.3], look: [-0.2, 1.65, -0.2], fov: 50, creep: 0.26, drift: 0.12 },
       // Ziyaretciler itiraz eder
-      { t: tObj + 0.25, move: 'glide', dur: 1.15, pos: [-2.1, 1.7, 3.2], look: [-1.8, 1.6, -0.4], fov: 45, creep: 0.26, drift: 0.1 },
-      // Geceleri tavan sorunu
-      { t: tProb + 0.4, move: 'glide', dur: 1.4, pos: [1.4, 2.5, 4.8], look: [0.0, 3.8, -1.5], fov: 56, creep: 0.28, drift: 0.12 },
+      { t: tObj + 0.25, move: 'glide', dur: 1.1, pos: [-2.0, 1.7, 3.1], look: [-1.8, 1.6, -0.4], fov: 45, creep: 0.26, drift: 0.1 },
+      // Geceleri tavan sorunu: bos duvara degil, once Sinan+avize sonra yumurta+kandil yakin plan
+      { t: tProb + 0.2, move: 'glide', dur: 1.0, pos: [-0.7, 1.75, 3.6], look: [0.2, 2.05, 0.2], fov: 48, creep: 0.26, drift: 0.1 },
+      { t: tProb + 2.2, move: 'glide', dur: 1.1, pos: [1.35, 2.45, 2.8], look: [0.65, 2.25, 0.15], fov: 40, creep: 0.28, drift: 0.08 },
       // Ikinci Bakin: yumurta kabugu sirri (Set 3'e whip pan)
-      { t: tSecret + 0.15, move: 'whip', dur: 0.32, pos: [300.5, 2.2, 3.4], look: [300.0, 2.2, 0.0], fov: 46, creep: 0.28, drift: 0.1 },
+      { t: tSecret + 0.15, move: 'whip', dur: 0.32, pos: [300.5, 2.2, 3.3], look: [300.0, 2.2, 0.0], fov: 46, creep: 0.28, drift: 0.1 },
       // Tek sert kesme: mutfak benzetmesi (Set 2)
-      { t: tAnalogy, move: 'cut', pos: [200.2, 1.75, 3.6], look: [199.9, 1.45, -0.5], fov: 49, creep: 0.26, drift: 0.1 },
+      { t: tAnalogy, move: 'cut', pos: [200.2, 1.75, 3.5], look: [199.9, 1.45, -0.5], fov: 49, creep: 0.26, drift: 0.1 },
       // Orumceklerin kacisi (Set 3'e whip pan)
-      { t: tReveal + 0.15, move: 'whip', dur: 0.32, pos: [301.2, 2.7, 3.9], look: [300.0, 2.9, 0.0], fov: 48, creep: 0.28, drift: 0.12 },
-      // Final: Sinan gururlu (Set 1'e whip pan)
-      { t: tFinale + 0.1, move: 'whip', dur: 0.32, pos: [-0.15, 1.7, 2.9], look: [-0.15, 1.62, 0.2], fov: 40, creep: 0.3, drift: 0.06 }
+      { t: tReveal + 0.15, move: 'whip', dur: 0.32, pos: [301.1, 2.6, 3.8], look: [300.0, 2.7, 0.0], fov: 48, creep: 0.28, drift: 0.12 },
+      // Final: Sinan gururlu (Set 1'e whip pan) -> son 1.2 sn'de tam baslangic karesine (START_POS) seamless loop!
+      { t: tFinale + 0.1, move: 'whip', dur: 0.32, pos: [-0.2, 1.72, 2.8], look: [-0.2, 1.62, 0.25], fov: 42, creep: 0.22, drift: 0.05 },
+      { t: tLoop, move: 'glide', dur: 1.15, pos: START_POS, look: START_LOOK, fov: 48, creep: 0.0, drift: 0.0 }
     ],
     { fps: FPS, creep: 0.27, drift: 0.11 }
   );
