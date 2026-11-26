@@ -13,7 +13,8 @@ function readMono48k(wavPath) {
   });
   const wf = new WaveFile(fs.readFileSync(tmp));
   fs.unlinkSync(tmp);
-  return wf.getSamples(false, Float32Array);
+  const raw = wf.getSamples(false, Float32Array);
+  return Float32Array.from(raw, (v) => v / 32768);
 }
 
 function writeMono48k(samples, outPath) {
