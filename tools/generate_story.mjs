@@ -53,7 +53,8 @@ KATI KURALLAR:
 4. Bir itiraz/gulme repligi tirnak icinde olsun.
 5. Gercek mekanizmayi gundelik bir benzetmeyle acikla.
 6. Celiskili tarih/rakam verme ("275" yerine "yuzlerce").
-7. Yalnizca asagidaki JSON formatini dondur:
+7. SEAMLESS LOOP KURALI: Son cumle yarim kesilip ("...iste tam da bu yuzden") dogrudan ilk cumlenin basina anlamca kusursuz baglansin.
+8. Yalnizca asagidaki JSON formatini dondur:
 {
   "script": "...",
   "facts": ["...", "..."],
