@@ -70,7 +70,13 @@ export async function synthesizeVoice(storyDir, { mock = false } = {}) {
   }
 
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-  const prompt = `Asagidaki Turkce belgesel metnini tek bir tutarli anlatıcı sesiyle, net telaffuzla, meraki yuksek ve akici bir belgesel temposuyla seslendir. Yalnizca metni oku:\n\n${scriptText}`;
+  const prompt = `Asagidaki Turkce kisa hikaye metnini tek bir anlatıcı sesiyle ama ASLA monoton olmadan; cok enerjik, merak uyandiran, duygulu ve sinematik bir hikaye anlaticisi gibi seslendir.
+- Ilk cumleye cok vurucu ve sasirtici bir tonla gir.
+- "Bakın," kelimelerinde sesi hafifce one cikarip dinleyiciyi icine cek.
+- Tirnak icindeki alayci repligi hafif gulumsiyerek ve alayci bir tonla canlandir.
+- Gercek sirri aciklarken heyecanini ve temposunu yukselt.
+- Son cumleyi basa baglanacak sekilde merakli ve havada bitir.
+Yalnizca metni oku, baska hicbir sey ekleme:\n\n${scriptText}`;
 
   const response = await ai.models.generateContent({
     model: TTS_MODEL,
