@@ -11,7 +11,8 @@ function readMonoFloat(wavPath) {
   });
   const wf = new WaveFile(fs.readFileSync(tmp));
   fs.unlinkSync(tmp);
-  const samples = wf.getSamples(false, Float32Array);
+  const raw = wf.getSamples(false, Float32Array);
+  const samples = Float32Array.from(raw, (v) => v / 32768);
   return { samples, sr: 24000 };
 }
 
