@@ -78,8 +78,8 @@ function addCue(buf, cue) {
       const tone = Math.sin(2 * Math.PI * (type === 'rise' ? 140 + u * 420 : 280 - u * 160) * t);
       s = (noise * 0.45 + tone * 0.35) * env * 0.32;
     } else if (type === 'boom') {
-      const env = Math.exp(-t * 6.5);
-      s = Math.sin(2 * Math.PI * (78 * Math.exp(-t * 4) + 36) * t) * env * 0.55;
+      const env = Math.exp(-t * 14);
+      s = Math.sin(2 * Math.PI * (220 * Math.exp(-t * 3) + 170) * t) * env * 0.14;
     } else if (type === 'cut' || type === 'lock') {
       const env = Math.exp(-t * 36);
       s = (Math.sin(2 * Math.PI * 520 * t) * 0.6 + noise * 0.4) * env * 0.35;
@@ -108,34 +108,26 @@ export function mixAudio(storyDir) {
   const music = new Float32Array(n);
   const sfx = new Float32Array(n);
 
-  // D uzeri Hicaz motif: D4 Eb4 F#4 Eb4 D4 C4 Bb3 A3, 100 bpm
+  // D uzeri Hicaz motif: D4 Eb4 F#4 Eb4 D4 C4 Bb3 A3, 100 bpm (bass/dum/pad yok, yalnizca hafif ud)
   const motif = [293.66, 311.13, 369.99, 311.13, 293.66, 261.63, 233.08, 220.0];
   const beat = 60 / 100;
   let step = 0;
   for (let t = 0; t < dur - 0.2; t += beat * 0.5) {
     const freq = motif[step % motif.length];
-    pluck(music, t, freq, beat * 0.9, 0.24);
-    if (step % 4 === 0) drum(music, t, 'dum', 0.22);
-    if (step % 4 === 2) drum(music, t, 'tek', 0.14);
+    pluck(music, t, freq, beat * 0.85, 0.16);
     step++;
-  }
-  // Yumusak D3/A3 pad
-  for (let i = 0; i < n; i++) {
-    const t = i / SR;
-    const env = Math.min(1, t / 1.2) * Math.min(1, (dur - t) / 1.2);
-    music[i] += (Math.sin(2 * Math.PI * 146.83 * t) * 0.05 + Math.sin(2 * Math.PI * 220 * t) * 0.035) * env;
   }
 
   for (const c of cuesData.cues || []) addCue(sfx, c);
 
-  // Konusma zarfiyla %45 ducking; muzik ~-17 dB (0.14), sfx ~-11 dB (0.28)
+  // Konusma zarfiyla %50 ducking; hafif ud (~-21 dB), sfx (~-15 dB)
   const mixed = new Float32Array(n);
   let env = 0;
   for (let i = 0; i < n; i++) {
     const v = Math.abs(voice[i]);
     env = env * 0.996 + v * 0.004;
-    const duck = env > 0.025 ? 0.55 : 1.0;
-    mixed[i] = voice[i] * 0.95 + music[i] * 0.14 * duck + sfx[i] * 0.28;
+    const duck = env > 0.025 ? 0.45 : 1.0;
+    mixed[i] = voice[i] * 0.98 + music[i] * 0.08 * duck + sfx[i] * 0.14;
   }
 
   const musicWav = path.join(audioDir, 'music.wav');
@@ -147,12 +139,12 @@ export function mixAudio(storyDir) {
   writeMono48k(sfx, sfxWav);
   writeMono48k(mixed, rawMix);
 
-  // loudnorm -14 LUFS / TP -2.3 / LRA 11
+  // Alt frekans bass temizligi (highpass) + loudnorm -14 LUFS / TP -2.3 / LRA 11
   execFileSync(
     'ffmpeg',
     [
       '-y', '-i', rawMix,
-      '-af', 'loudnorm=I=-14:TP=-2.3:LRA=11',
+      '-af', 'highpass=f=110,loudnorm=I=-14:TP=-2.3:LRA=11',
       '-ar', '48000', '-ac', '1',
       mixWav
     ],
