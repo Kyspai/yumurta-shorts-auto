@@ -11,7 +11,8 @@ export function buildLipEnvelope(wavPath, outJson, fps = 30) {
   });
   const wf = new WaveFile(fs.readFileSync(tmp));
   fs.unlinkSync(tmp);
-  const samples = wf.getSamples(false, Float32Array);
+  const rawSamples = wf.getSamples(false, Float32Array);
+  const samples = Float32Array.from(rawSamples, (v) => v / 32768);
   const sr = 24000;
   const frameLen = Math.round(sr / fps);
   const nFrames = Math.ceil(samples.length / frameLen);
