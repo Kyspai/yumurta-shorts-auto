@@ -130,6 +130,7 @@ export class Toon {
       side: THREE.DoubleSide
     });
     this.mesh = new THREE.Mesh(geo, this.mat);
+    this.mesh.rotation.order = 'YXZ';
     this.mesh.layers.set(1);
 
     // Gorunmez golge karti (layer 0 -> gercek golge duser)
@@ -142,6 +143,7 @@ export class Toon {
       side: THREE.DoubleSide
     });
     this.shadowMesh = new THREE.Mesh(geo, this.shadowMat);
+    this.shadowMesh.rotation.order = 'YXZ';
     this.shadowMesh.layers.set(0);
     this.shadowMesh.castShadow = true;
 
@@ -184,17 +186,26 @@ export class Toon {
   }
 
   faceCamera(camPos) {
-    const dx = camPos.x - this.group.position.x;
-    const dz = camPos.z - this.group.position.z;
+    this.group.updateWorldMatrix(true, false);
+    const wp = new THREE.Vector3();
+    this.group.getWorldPosition(wp);
+    const dx = camPos.x - wp.x;
+    const dz = camPos.z - wp.z;
+    const dy = camPos.y - (wp.y + this.spec.height * 0.55);
+    const horiz = Math.max(0.001, Math.hypot(dx, dz));
     this.mesh.rotation.y = Math.atan2(dx, dz);
+    this.mesh.rotation.x = -Math.atan2(dy, horiz) * 0.7;
   }
 
   castFrom(lightPosOrDir, isDir = false) {
     if (isDir) {
       this.shadowMesh.rotation.y = Math.atan2(lightPosOrDir.x, lightPosOrDir.z);
     } else {
-      const dx = lightPosOrDir.x - this.group.position.x;
-      const dz = lightPosOrDir.z - this.group.position.z;
+      this.group.updateWorldMatrix(true, false);
+      const wp = new THREE.Vector3();
+      this.group.getWorldPosition(wp);
+      const dx = lightPosOrDir.x - wp.x;
+      const dz = lightPosOrDir.z - wp.z;
       this.shadowMesh.rotation.y = Math.atan2(dx, dz);
     }
   }
