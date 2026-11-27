@@ -110,7 +110,7 @@ window.__META__ = {
 
 window.render = (t) => {
   const look = renderSub(t);
-  const blurSamples = look.blur ? Math.max(2, Math.round(look.blur)) : 1;
+  const blurSamples = look.blur ? Math.min(6, Math.max(2, Math.round(look.blur))) : 1;
 
   outCtx.globalAlpha = 1;
   outCtx.clearRect(0, 0, W, H);
