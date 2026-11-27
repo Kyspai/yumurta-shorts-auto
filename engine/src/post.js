@@ -156,8 +156,8 @@ export class Post {
           vec3 acc = base.rgb;
           float wSum = 1.0;
           const float GA = 2.3999632;
-          for (int i = 1; i <= 28; i++) {
-            float r = sqrt(float(i) / 28.0) * rad;
+          for (int i = 1; i <= 12; i++) {
+            float r = sqrt(float(i) / 12.0) * rad;
             float a = float(i) * GA;
             vec2 off = vec2(cos(a), sin(a)) * r / uRes;
             vec2 uv = clamp(vUv + off, vec2(0.001), vec2(0.999));
