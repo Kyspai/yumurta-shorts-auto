@@ -19,9 +19,9 @@ on:
         type: boolean
         default: true
       scale:
-        description: 'Render olcegi (1 = 1080x1920, 0.5 = hizli test)'
+        description: 'Render olcegi (0.5 + --upscale ile hizli 1080x1920 cikti)'
         required: false
-        default: '1'
+        default: '0.5'
 
 permissions:
   contents: write
@@ -29,7 +29,7 @@ permissions:
 jobs:
   produce-qc-publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
       - name: Checkout repository
@@ -60,7 +60,7 @@ jobs:
         run: |
           CHROME=$(which google-chrome || which chromium-browser || which chromium)
           export CHROME_PATH="$CHROME"
-          ARGS="--scale=${{ github.event.inputs.scale || '1' }} --retries=3"
+          ARGS="--scale=${{ github.event.inputs.scale || '0.5' }} --upscale --retries=3"
           if [ -n "${{ github.event.inputs.story }}" ]; then
             ARGS="$ARGS --story=${{ github.event.inputs.story }}"
           fi
