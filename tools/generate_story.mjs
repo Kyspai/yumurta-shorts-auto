@@ -74,11 +74,28 @@ KATI KURALLAR:
   }
 }`;
 
-  const res = await ai.models.generateContent({
-    model: 'gemini-3.8-flash',
-    contents: [{ parts: [{ text: prompt }] }],
-    config: { responseMimeType: 'application/json' }
-  });
+  const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen'];
+  let res = null;
+  let lastErr = null;
+  for (const model of models) {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        res = await ai.models.generateContent({
+          model,
+          contents: [{ parts: [{ text: prompt }] }],
+          config: { responseMimeType: 'application/json' }
+        });
+        break;
+      } catch (err) {
+        lastErr = err;
+        const waitMs = attempt * 4000;
+        console.warn(`[generate_story] ${model} deneme ${attempt} basarisiz (${err.status || err.message}), ${waitMs}ms bekleniyor...`);
+        await new Promise((r) => setTimeout(r, waitMs));
+      }
+    }
+    if (res) break;
+  }
+  if (!res) throw lastErr || new Error('Tum Gemini modelleri basarisiz oldu.');
   const data = JSON.parse(res.text);
 
   fs.mkdirSync(path.join(storyDir, 'voice'), { recursive: true });
