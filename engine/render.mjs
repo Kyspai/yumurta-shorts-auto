@@ -10,17 +10,18 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
 function parseArgs(argv) {
-  const args = { story: null, scale: 1, stills: null, from: null, to: null, cues: false };
+  const args = { story: null, scale: 1, upscale: false, stills: null, from: null, to: null, cues: false };
   for (const a of argv) {
     if (!a.startsWith('--') && !args.story) args.story = a;
     else if (a.startsWith('--scale=')) args.scale = Number(a.split('=')[1]);
+    else if (a === '--upscale') args.upscale = true;
     else if (a.startsWith('--stills=')) args.stills = a.split('=')[1].split(',').map(Number);
     else if (a.startsWith('--from=')) args.from = Number(a.split('=')[1]);
     else if (a.startsWith('--to=')) args.to = Number(a.split('=')[1]);
     else if (a === '--cues') args.cues = true;
   }
   if (!args.story) {
-    console.error('Kullanim: node engine/render.mjs <story> [--scale=0.5] [--stills=0.5,6,12] [--cues]');
+    console.error('Kullanim: node engine/render.mjs <story> [--scale=0.5] [--upscale] [--stills=0.5,6,12] [--cues]');
     process.exit(1);
   }
   return args;
@@ -104,16 +105,19 @@ async function main() {
     const ffArgs = [
       '-y',
       '-f', 'image2pipe',
-      '-vcodec', 'png',
+      '-vcodec', 'mjpeg',
       '-framerate', String(fps),
       '-i', 'pipe:0'
     ];
     if (audioIn) {
       ffArgs.push('-ss', String(tFrom), '-i', audioIn, '-map', '0:v:0', '-map', '1:a:0', '-shortest');
     }
+    if (opts.upscale && opts.scale < 1) {
+      ffArgs.push('-vf', 'scale=1080:1920:flags=lanczos');
+    }
     ffArgs.push(
       '-c:v', 'libx264',
-      '-preset', 'medium',
+      '-preset', 'fast',
       '-crf', '16',
       '-pix_fmt', 'yuv420p',
       '-movflags', '+faststart'
@@ -133,7 +137,7 @@ async function main() {
     for (let f = fStart; f < fEnd; f++) {
       const t = f / fps;
       await page.evaluate((ts) => window.render(ts), t);
-      const buf = await page.screenshot({ type: 'png' });
+      const buf = await page.screenshot({ type: 'jpeg', quality: 96 });
       if (!ff.stdin.write(buf)) {
         await new Promise((r) => ff.stdin.once('drain', r));
       }
