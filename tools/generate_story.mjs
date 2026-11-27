@@ -98,6 +98,30 @@ KATI KURALLAR:
   if (!res) throw lastErr || new Error('Tum Gemini modelleri basarisiz oldu.');
   const data = JSON.parse(res.text);
 
+  // Kelime sayisi kilidi: 84 kelimeden kisaysa (30s alti) otomatik genislet
+  let wc = (data.script || '').trim().split(/\s+/).filter(Boolean).length;
+  if (wc < 84) {
+    console.warn(`[generate_story] Metin kisa (${wc} kelime), 92-100 kelimeye genisletiliyor...`);
+    try {
+      const exp = await ai.models.generateContent({
+        model: 'gemini-3.8-flash',
+        contents: [{
+          parts: [{
+            text: `Asagidaki Turkce kisa belgesel metnini TAM 92 ile 100 kelime arasina genislet. "Bakın," gecisini, tirnakli itiraz repligini, gundelik benzetmeyi ve basa baglanan yarim son cumleyi ("...iste tam da bu yuzden") mutlaka koru. Sadece genisletilmis metni duz yazi olarak dondur:\n\n${data.script}`
+          }]
+        }]
+      });
+      const expanded = (exp.text || '').trim().replace(/^["']|["']$/g, '');
+      if (expanded.split(/\s+/).length >= 82) {
+        data.script = expanded;
+        wc = expanded.split(/\s+/).length;
+        console.log(`[generate_story] Genisletildi: ${wc} kelime.`);
+      }
+    } catch (e) {
+      console.warn('[generate_story] Genisletme atlandi:', e.message);
+    }
+  }
+
   fs.mkdirSync(path.join(storyDir, 'voice'), { recursive: true });
   fs.mkdirSync(path.join(storyDir, 'audio'), { recursive: true });
   fs.mkdirSync(path.join(storyDir, 'out'), { recursive: true });
