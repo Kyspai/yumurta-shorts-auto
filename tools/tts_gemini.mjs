@@ -78,18 +78,31 @@ export async function synthesizeVoice(storyDir, { mock = false } = {}) {
 - Son cumleyi basa baglanacak sekilde merakli ve havada bitir.
 Yalnizca metni oku, baska hicbir sey ekleme:\n\n${scriptText}`;
 
-  const response = await ai.models.generateContent({
-    model: TTS_MODEL,
-    contents: [{ parts: [{ text: prompt }] }],
-    config: {
-      responseModalities: ['AUDIO'],
-      speechConfig: {
-        voiceConfig: {
-          prebuiltVoiceConfig: { voiceName: VOICE_NAME }
+  let response = null;
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    try {
+      response = await ai.models.generateContent({
+        model: TTS_MODEL,
+        contents: [{ parts: [{ text: prompt }] }],
+        config: {
+          responseModalities: ['AUDIO'],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName: VOICE_NAME }
+            }
+          }
         }
-      }
+      });
+      break;
+    } catch (err) {
+      lastErr = err;
+      const waitMs = attempt * 5000;
+      console.warn(`[tts_gemini] deneme ${attempt} basarisiz (${err.status || err.message}), ${waitMs}ms bekleniyor...`);
+      await new Promise((r) => setTimeout(r, waitMs));
     }
-  });
+  }
+  if (!response) throw lastErr || new Error('Gemini TTS 4 denemede basarisiz oldu.');
 
   const part = response.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
   if (!part) throw new Error('Gemini TTS ses verisi dondurmedi.');
