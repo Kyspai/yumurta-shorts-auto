@@ -1,7 +1,5 @@
 import 'dotenv/config';
 
-const GRAPH = 'https://graph.facebook.com/v21.0';
-
 async function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
@@ -16,6 +14,11 @@ export async function uploadInstagramReel(publicVideoUrl, meta) {
     console.warn('[Instagram] PUBLIC_VIDEO_URL tanimli degil (Instagram Graph API herkese acik MP4 URL gerektirir).');
     return { skipped: true, reason: 'missing_public_video_url' };
   }
+
+  // IGAA/IGQW token -> graph.instagram.com (Instagram Login API), EAA token -> graph.facebook.com
+  const GRAPH = IG_ACCESS_TOKEN.startsWith('IG')
+    ? 'https://graph.instagram.com/v21.0'
+    : 'https://graph.facebook.com/v21.0';
 
   const caption = `${meta.instagram_caption || meta.title || ''}\n\n${(meta.hashtags || ['#reels', '#tarih']).join(' ')}`;
 
