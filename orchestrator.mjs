@@ -21,6 +21,7 @@ function parseArgs(argv) {
     story: null,
     topic: null,
     scale: 1,
+    upscale: false,
     maxRetries: 3,
     publish: false,
     mockTts: false
@@ -29,6 +30,7 @@ function parseArgs(argv) {
     if (a.startsWith('--story=')) opts.story = a.split('=')[1];
     else if (a.startsWith('--topic=')) opts.topic = a.split('=')[1];
     else if (a.startsWith('--scale=')) opts.scale = Number(a.split('=')[1]);
+    else if (a === '--upscale') opts.upscale = true;
     else if (a.startsWith('--retries=')) opts.maxRetries = Number(a.split('=')[1]);
     else if (a === '--publish') opts.publish = true;
     else if (a === '--mock-tts') opts.mockTts = true;
@@ -83,9 +85,9 @@ async function main() {
   for (let attempt = 1; attempt <= opts.maxRetries; attempt++) {
     console.log(`\n--- RENDER + QC DENEME ${attempt}/${opts.maxRetries} ---`);
     runRender([slug, `--scale=${opts.scale}`, '--stills=0.5,4.5,12,22,33']);
-    runRender([slug, `--scale=${opts.scale}`]);
+    runRender([slug, `--scale=${opts.scale}`, ...(opts.upscale ? ['--upscale'] : [])]);
 
-    report = await runQC(storyDir, { scale: opts.scale });
+    report = await runQC(storyDir, { scale: opts.upscale ? 1 : opts.scale });
     if (report.passed) {
       console.log(`\nQC BASARILI (${report.score})! Yayina hazir.`);
       break;
