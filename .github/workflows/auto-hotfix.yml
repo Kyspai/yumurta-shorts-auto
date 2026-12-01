@@ -24,15 +24,15 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Guard against infinite retry loops (max 2 hotfixes/day)
+      - name: Guard against infinite retry loops (max 3 hotfixes/day)
         id: guard
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.MEDIA_GH_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
           TODAY=$(date -u +%Y-%m-%d)
           COUNT=$(gh run list --repo "${{ github.repository }}" --workflow "auto-hotfix.yml" --limit 10 --json createdAt --jq "[.[] | select(.createdAt | startswith(\"$TODAY\"))] | length" 2>/dev/null || echo 0)
           echo "count=$COUNT" >> "$GITHUB_OUTPUT"
-          if [ "$COUNT" -gt 2 ]; then
+          if [ "$COUNT" -gt 3 ]; then
             echo "allow=false" >> "$GITHUB_OUTPUT"
             echo "Bugun zaten $COUNT hotfix yapildi, sonsuz dongu korumasi aktif."
           else
@@ -42,7 +42,7 @@ jobs:
       - name: Install deps and run automated hotfix engine
         if: steps.guard.outputs.allow == 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.MEDIA_GH_TOKEN || secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FAILED_RUN_ID: ${{ github.event.workflow_run.id }}
           FAILED_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
@@ -53,10 +53,10 @@ jobs:
       - name: Commit hotfix changes and re-trigger pipeline
         if: steps.guard.outputs.allow == 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.MEDIA_GH_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
           git config user.name "yumurta-hotfix-bot"
           git config user.email "bot@users.noreply.github.com"
           git add engine/ tools/ qa/ publish/ topics.json .github/
-          git diff --cached --quiet || (git commit -m "hotfix: auto-remediate failed run ${{ github.event.workflow_run.id }}" && git push)
+          git diff --cached --quiet || (git commit -m "hotfix: auto-remediate failed run ${{ github.event.workflow_run.id }}" && git pull --rebase && git push)
           gh workflow run auto-short.yml --repo "${{ github.repository }}" -f publish=true -f scale=0.4
