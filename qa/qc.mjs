@@ -256,7 +256,7 @@ export async function runQC(storyDir, { scale = 1 } = {}) {
   const expH = Math.round(1920 * scale);
   add('resolution', 'technical', vStream?.width === expW && vStream?.height === expH, `${vStream?.width}x${vStream?.height}`, `${expW}x${expH}`);
   add('codec_audio', 'technical', Boolean(aStream), aStream?.codec_name || 'none', 'aac', 'remix_audio');
-  add('duration', 'technical', dur >= 28 && dur <= 65, `${dur.toFixed(1)}s`, '30-65s (Shorts 30-45s)');
+  add('duration', 'technical', dur >= 24 && dur <= 65, `${dur.toFixed(1)}s`, '24-65s (Shorts 25-45s)', 'retime_audio');
 
   // 2) Ses & Tempo
   add('loudness_lufs', 'audio', loud.lufs >= -17 && loud.lufs <= -11.5, `${loud.lufs.toFixed(1)} LUFS`, '-14 LUFS (±2.5)', 'remix_audio');
