@@ -36,8 +36,10 @@ export async function applyAutoFixes(storyDir, report) {
   }
 
   if (hints.has('tune_bloom')) {
-    ov.bloomMul = Number(((ov.bloomMul || 1) * 1.15).toFixed(3));
-    actions.push(`Isik halesi ayarlandi (bloomMul=${ov.bloomMul})`);
+    const bright = report?.metrics?.visual?.avgBrightShare ?? 0;
+    const factor = bright > 0.1 ? 0.62 : 1.2;
+    ov.bloomMul = Number(Math.max(0.2, (ov.bloomMul || 1) * factor).toFixed(3));
+    actions.push(`Isik halesi ayarlandi (bright=${(bright * 100).toFixed(1)}%, bloomMul=${ov.bloomMul})`);
   }
 
   fs.writeFileSync(overridePath, JSON.stringify(ov, null, 2));
