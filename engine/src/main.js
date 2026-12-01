@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Post } from './post.js';
 import { groupWords, drawCaption, drawHookCard } from './captions.js';
+import { drawDiagramCard } from './infographic.js';
 
 const qs = new URLSearchParams(location.search);
 const STORY = qs.get('story') || 'devekusu-yumurtasi';
@@ -130,6 +131,7 @@ window.render = (t) => {
   }
 
   drawHookCard(outCtx, storyMeta.hook_card || storyMeta.title, t, W, H);
+  drawDiagramCard(outCtx, storyMeta.diagram, t, W, H);
   drawCaption(outCtx, captionGroups, t, W, H);
   if (typeof story.overlay === 'function') {
     story.overlay(outCtx, t, ctx, state);
