@@ -1,0 +1,166 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import pkg from 'wavefile';
+const { WaveFile } = pkg;
+
+const SR = 48000;
+
+function readMono48k(wavPath) {
+  const tmp = wavPath + '.48k.wav';
+  execFileSync('ffmpeg', ['-y', '-i', wavPath, '-ac', '1', '-ar', String(SR), '-sample_fmt', 's16', tmp], {
+    stdio: 'ignore'
+  });
+  const wf = new WaveFile(fs.readFileSync(tmp));
+  fs.unlinkSync(tmp);
+  const raw = wf.getSamples(false, Float32Array);
+  return Float32Array.from(raw, (v) => v / 32768);
+}
+
+function writeMono48k(samples, outPath) {
+  const pcm = new Int16Array(samples.length);
+  for (let i = 0; i < samples.length; i++) {
+    pcm[i] = Math.max(-32767, Math.min(32767, Math.round(Math.max(-1, Math.min(1, samples[i])) * 32767)));
+  }
+  const wf = new WaveFile();
+  wf.fromScratch(1, SR, '16', pcm);
+  fs.writeFileSync(outPath, wf.toBuffer());
+}
+
+// Karplus-Strong Ud (Hicaz makami, D uzeri)
+function pluck(buf, startSec, freq, durSec, gain = 0.22) {
+  const start = Math.floor(startSec * SR);
+  const len = Math.floor(durSec * SR);
+  const p = Math.max(16, Math.round(SR / freq));
+  const ring = new Float32Array(p);
+  let seed = Math.floor(freq * 131);
+  for (let i = 0; i < p; i++) {
+    seed = (seed * 16807) % 2147483647;
+    ring[i] = (seed / 2147483647) * 2 - 1;
+  }
+  for (let i = 0; i < len && start + i < buf.length; i++) {
+    const idx = i % p;
+    const nxt = (i + 1) % p;
+    const val = (ring[idx] + ring[nxt]) * 0.4965;
+    ring[idx] = val;
+    const fade = i > len - 1200 ? (len - i) / 1200 : 1;
+    buf[start + i] += val * gain * fade;
+  }
+}
+
+function drum(buf, startSec, type = 'dum', gain = 0.25) {
+  const start = Math.floor(startSec * SR);
+  const dur = type === 'dum' ? 0.22 : 0.1;
+  const len = Math.floor(dur * SR);
+  for (let i = 0; i < len && start + i < buf.length; i++) {
+    const t = i / SR;
+    const env = Math.exp(-t * (type === 'dum' ? 18 : 42));
+    const f = type === 'dum' ? 95 * Math.exp(-t * 8) + 48 : 340;
+    const sig = Math.sin(2 * Math.PI * f * t) + (type === 'tek' ? (Math.sin(i * 12.9898) * 0.25) : 0);
+    buf[start + i] += sig * env * gain;
+  }
+}
+
+function addCue(buf, cue) {
+  const t0 = Math.max(0, cue.t || 0);
+  const dur = cue.dur || 0.35;
+  const start = Math.floor(t0 * SR);
+  const len = Math.floor(dur * SR);
+  const type = cue.type || 'whoosh';
+
+  for (let i = 0; i < len && start + i < buf.length; i++) {
+    const u = i / Math.max(1, len);
+    const t = i / SR;
+    let s = 0;
+    const noise = ((Math.sin(i * 12.9898 + t0 * 78.233) * 43758.5453) % 1) * 2 - 1;
+
+    if (type === 'whoosh' || type === 'rise') {
+      const env = Math.sin(Math.PI * u);
+      const tone = Math.sin(2 * Math.PI * (type === 'rise' ? 140 + u * 420 : 280 - u * 160) * t);
+      s = (noise * 0.45 + tone * 0.35) * env * 0.32;
+    } else if (type === 'boom') {
+      const env = Math.exp(-t * 14);
+      s = Math.sin(2 * Math.PI * (220 * Math.exp(-t * 3) + 170) * t) * env * 0.14;
+    } else if (type === 'cut' || type === 'lock') {
+      const env = Math.exp(-t * 36);
+      s = (Math.sin(2 * Math.PI * 520 * t) * 0.6 + noise * 0.4) * env * 0.35;
+    } else if (type === 'shimmer' || type === 'lamps') {
+      const env = Math.sin(Math.PI * u);
+      s = (Math.sin(2 * Math.PI * 880 * t) + 0.5 * Math.sin(2 * Math.PI * 1320 * t)) * env * 0.16;
+    } else {
+      const env = Math.sin(Math.PI * u);
+      s = noise * env * 0.18;
+    }
+    buf[start + i] += s;
+  }
+}
+
+export function mixAudio(storyDir) {
+  const voiceWav = path.join(storyDir, 'voice', 'voice.wav');
+  const audioDir = path.join(storyDir, 'audio');
+  fs.mkdirSync(audioDir, { recursive: true });
+  const cuesPath = path.join(audioDir, 'cues.json');
+  const cuesData = fs.existsSync(cuesPath) ? JSON.parse(fs.readFileSync(cuesPath, 'utf8')) : { cues: [] };
+
+  const voice = readMono48k(voiceWav);
+  const n = voice.length;
+  const dur = n / SR;
+
+  const music = new Float32Array(n);
+  const sfx = new Float32Array(n);
+
+  // D uzeri Hicaz motif: D4 Eb4 F#4 Eb4 D4 C4 Bb3 A3, 100 bpm (bass/dum/pad yok, yalnizca hafif ud)
+  const motif = [293.66, 311.13, 369.99, 311.13, 293.66, 261.63, 233.08, 220.0];
+  const beat = 60 / 100;
+  let step = 0;
+  for (let t = 0; t < dur - 0.2; t += beat * 0.5) {
+    const freq = motif[step % motif.length];
+    pluck(music, t, freq, beat * 0.85, 0.16);
+    step++;
+  }
+
+  for (const c of cuesData.cues || []) addCue(sfx, c);
+
+  // Konusma zarfiyla %50 ducking; hafif ud (~-21 dB), sfx (~-15 dB)
+  const mixed = new Float32Array(n);
+  let env = 0;
+  for (let i = 0; i < n; i++) {
+    const v = Math.abs(voice[i]);
+    env = env * 0.996 + v * 0.004;
+    const duck = env > 0.025 ? 0.45 : 1.0;
+    mixed[i] = voice[i] * 0.98 + music[i] * 0.08 * duck + sfx[i] * 0.14;
+  }
+
+  const musicWav = path.join(audioDir, 'music.wav');
+  const sfxWav = path.join(audioDir, 'sfx.wav');
+  const rawMix = path.join(audioDir, 'mix_raw.wav');
+  const mixWav = path.join(audioDir, 'mix.wav');
+
+  writeMono48k(music, musicWav);
+  writeMono48k(sfx, sfxWav);
+  writeMono48k(mixed, rawMix);
+
+  // Alt frekans bass temizligi (highpass) + loudnorm -14 LUFS / TP -2.3 / LRA 11
+  execFileSync(
+    'ffmpeg',
+    [
+      '-y', '-i', rawMix,
+      '-af', 'highpass=f=110,loudnorm=I=-14:TP=-2.3:LRA=11',
+      '-ar', '48000', '-ac', '1',
+      mixWav
+    ],
+    { stdio: 'ignore' }
+  );
+  fs.unlinkSync(rawMix);
+  console.log(`Miks hazir (-14 LUFS): ${mixWav}`);
+  return mixWav;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/i, '$1'))) {
+  const storyDir = process.argv[2];
+  if (!storyDir) {
+    console.error('Kullanim: node tools/mix.mjs <stories/ad>');
+    process.exit(1);
+  }
+  mixAudio(path.resolve(storyDir));
+}

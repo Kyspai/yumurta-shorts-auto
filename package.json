@@ -1,0 +1,21 @@
+{
+  "name": "yumurta-shorts-auto",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Otomatik yumurta-stili 3B/2B dikey Short uretim, kapsamli kalite kontrol (QC) ve YouTube Shorts + Instagram Reels yayin hatti.",
+  "scripts": {
+    "install:all": "npm install && npm --prefix engine install",
+    "render": "node engine/render.mjs",
+    "qc": "node qa/qc.mjs",
+    "pipeline": "node orchestrator.mjs",
+    "publish": "node publish/publish.mjs",
+    "auth:youtube": "node publish/youtube-auth.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "dotenv": "^16.4.7",
+    "googleapis": "^144.0.0",
+    "sharp": "^0.33.5",
+    "wavefile": "^11.0.0"
+  }
+}

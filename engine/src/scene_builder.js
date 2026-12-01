@@ -1,0 +1,530 @@
+import { CamPath, smoother } from './camera.js';
+import { Toon, Arm3D, flap, blinkAt } from './toon.js';
+import { CharacterRegistry } from './characters.js';
+import { Smoke, beam, ribbon, HDR } from './fx.js';
+import { D, painted, stoneTex, woodTex, wallTex, carpetTex, ciniTex, frizTex, domeTex } from './paint.js';
+import { holedWall, vistaMat, nightCityTex, dayGardenTex } from './vista.js';
+import { kandil, voussoirArch, keySpot, shadows } from './props.js';
+
+const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
+const ramp = (t, a, b) => smoother((t - a) / Math.max(0.001, b - a));
+
+// ============================================================================
+// KONUYA OZEL 3B HERO PROPLAR (Her hikaye kendi gercek 3B mekanizmasini gosterir)
+// ============================================================================
+function buildHeroProp(THREE, type, parent, textures) {
+  const g = new THREE.Group();
+  parent.add(g);
+  const anims = [];
+
+  if (type === 'mansion_tree_rails') {
+    // 1) Raylar + kayan iki katli ahsap kosk + dev cinar agaci
+    const railMat = new THREE.MeshLambertMaterial({ color: '#8f98ad' });
+    for (const z of [-0.55, 0.55]) {
+      const r = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.08, 0.1), railMat);
+      r.position.set(0, 0.05, z);
+      g.add(r);
+    }
+    const house = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.5, 1.3), new THREE.MeshLambertMaterial({ color: '#ece3d0' }));
+    body.position.y = 0.85;
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.7, 4), new THREE.MeshLambertMaterial({ color: '#a83c34' }));
+    roof.position.y = 1.95;
+    roof.rotation.y = Math.PI / 4;
+    // Sicak pencereler (kontrollu HDR -> yanma yok)
+    for (const wx of [-0.45, 0.45]) {
+      const win = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.42), new THREE.MeshBasicMaterial({ color: HDR(1.15, 0.95, 0.55) }));
+      win.position.set(wx, 1.05, 0.66);
+      house.add(win);
+    }
+    house.add(body, roof);
+    house.position.set(-0.6, 0.06, 0);
+    g.add(house);
+
+    // Dev Cinar agaci (sagda)
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 2.2, 10), new THREE.MeshLambertMaterial({ color: '#6b4735' }));
+    trunk.position.set(1.65, 1.1, 0.1);
+    const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 1.3, 8), new THREE.MeshLambertMaterial({ color: '#6b4735' }));
+    branch.position.set(1.05, 1.85, 0.1);
+    branch.rotation.z = 1.05;
+    const crown = new THREE.Mesh(new THREE.SphereGeometry(1.05, 14, 12), new THREE.MeshLambertMaterial({ color: '#39754f' }));
+    crown.position.set(1.6, 2.55, 0.1);
+    g.add(trunk, branch, crown);
+
+    anims.push((t, prog) => {
+      house.position.x = -0.55 - prog * 1.35; // Kosk raylar uzerinde gercekten kayar!
+      crown.rotation.y = Math.sin(t * 0.9) * 0.05;
+    });
+  } else if (type === 'dome_acoustic_jars') {
+    // 2) Kubbe duvarina gomulu toprak akustik kupler + 3B yayilan ses dalgalari
+    const jarMat = new THREE.MeshLambertMaterial({ color: '#b96944' });
+    for (let i = 0; i < 7; i++) {
+      const a = ((i - 3) / 3) * 1.15;
+      const jar = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), jarMat);
+      jar.scale.set(0.85, 1.25, 0.85);
+      jar.position.set(Math.sin(a) * 2.4, 2.2 + Math.cos(a) * 0.9, -1.2);
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.18, 10), jarMat);
+      neck.position.set(jar.position.x, jar.position.y + 0.28, jar.position.z);
+      g.add(jar, neck);
+    }
+    const rings = [];
+    for (let i = 0; i < 4; i++) {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.45, 0.028, 8, 32),
+        new THREE.MeshBasicMaterial({ color: HDR(1.8, 2.3, 3.2), transparent: true, opacity: 0.75 })
+      );
+      ring.position.set(0, 2.3, -0.5);
+      ring.layers.set(1);
+      g.add(ring);
+      rings.push(ring);
+    }
+    anims.push((t) => {
+      rings.forEach((r, i) => {
+        const u = (t * 0.55 + i * 0.25) % 1;
+        r.scale.setScalar(0.4 + u * 4.2);
+        r.material.opacity = (1 - u) * 0.75;
+      });
+    });
+  } else if (type === 'roman_harbor_sea') {
+    // 3) Roma liman iskelesi + dalgalanan deniz + buyuyen beyaz mineral kristalleri
+    const pier = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.6, 2.2), painted(textures.tStone));
+    pier.position.set(0, 0.8, 0);
+    const sea = new THREE.Mesh(
+      new THREE.PlaneGeometry(14, 14),
+      new THREE.MeshLambertMaterial({ color: '#275c8a', transparent: true, opacity: 0.85 })
+    );
+    sea.rotation.x = -Math.PI / 2;
+    sea.position.y = 0.55;
+    g.add(pier, sea);
+
+    const crystals = [];
+    const cMat = new THREE.MeshBasicMaterial({ color: HDR(1.6, 2.0, 2.6) });
+    for (let i = 0; i < 8; i++) {
+      const cr = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), cMat);
+      cr.position.set(-0.9 + (i % 4) * 0.6, 0.8 + Math.floor(i / 4) * 0.45, 1.12);
+      cr.layers.set(1);
+      g.add(cr);
+      crystals.push(cr);
+    }
+    anims.push((t, prog) => {
+      sea.position.y = 0.55 + Math.sin(t * 2.2) * 0.08;
+      crystals.forEach((c, i) => {
+        c.scale.setScalar(0.35 + prog * 1.15 + Math.sin(t * 3 + i) * 0.08);
+        c.rotation.y = t * 0.8 + i;
+      });
+    });
+  } else if (type === 'captain_map_table') {
+    // 4) Kaptan masasi + dev parsomen harita + donen pirinc pusula gulu
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.95, 1.5), painted(textures.tWood));
+    desk.position.set(0, 0.47, 0);
+    const mapMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(2.1, 0.04, 1.15),
+      new THREE.MeshLambertMaterial({ color: '#efe0be' })
+    );
+    mapMesh.position.set(0, 0.97, 0);
+    const compass = new THREE.Group();
+    const cRing = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.035, 10, 24), new THREE.MeshLambertMaterial({ color: '#d8a84a' }));
+    cRing.rotation.x = Math.PI / 2;
+    const needle = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.52, 4), new THREE.MeshBasicMaterial({ color: HDR(2.6, 1.1, 0.8) }));
+    needle.rotation.z = Math.PI / 2;
+    compass.add(cRing, needle);
+    compass.position.set(0, 1.08, 0);
+    g.add(desk, mapMesh, compass);
+    anims.push((t) => {
+      compass.rotation.y = t * 0.9;
+    });
+  } else if (type === 'antikythera_gears') {
+    // 5) Donen antik bronz disli carklar
+    const gearMat = new THREE.MeshLambertMaterial({ color: '#b58d4a' });
+    const gears = [];
+    const specs = [
+      { x: 0, y: 2.1, r: 0.72, spd: 0.9 },
+      { x: 0.92, y: 2.55, r: 0.44, spd: -1.45 },
+      { x: -0.82, y: 1.7, r: 0.38, spd: -1.7 }
+    ];
+    for (const s of specs) {
+      const gg = new THREE.Group();
+      gg.add(new THREE.Mesh(new THREE.TorusGeometry(s.r, 0.08, 8, 20), gearMat));
+      for (let k = 0; k < 10; k++) {
+        const a = (k / 10) * Math.PI * 2;
+        const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.16, 0.1), gearMat);
+        tooth.position.set(Math.cos(a) * (s.r + 0.08), Math.sin(a) * (s.r + 0.08), 0);
+        tooth.rotation.z = a;
+        gg.add(tooth);
+      }
+      gg.position.set(s.x, s.y, 0);
+      g.add(gg);
+      gears.push({ gg, spd: s.spd });
+    }
+    anims.push((t) => {
+      gears.forEach((x) => (x.gg.rotation.z = t * x.spd));
+    });
+  } else {
+    // 6) Genel bilimsel / mimari mekanizma (egik vida / su terazisi / icat modeli)
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.75, 0.35, 16), painted(textures.tStone));
+    base.position.set(0, 0.18, 0);
+    const tube = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.28, 0.28, 2.6, 16, 1, true),
+      new THREE.MeshLambertMaterial({ color: '#7ea8d8', transparent: true, opacity: 0.55, side: THREE.DoubleSide })
+    );
+    tube.position.set(0, 1.7, 0);
+    tube.rotation.z = -0.45;
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.7, 10), new THREE.MeshLambertMaterial({ color: '#c89b4b' }));
+    core.position.copy(tube.position);
+    core.rotation.copy(tube.rotation);
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 14), new THREE.MeshBasicMaterial({ color: HDR(1.9, 2.4, 3.2) }));
+    orb.position.set(0.45, 2.6, 0);
+    orb.layers.set(1);
+    g.add(base, tube, core, orb);
+    anims.push((t) => {
+      core.rotation.y = t * 2.2;
+      orb.position.y = 2.55 + Math.sin(t * 2.4) * 0.14;
+    });
+  }
+
+  return { group: g, update: (t, prog) => anims.forEach((fn) => fn(t, prog)) };
+}
+
+// ============================================================================
+// ANA STORY FACTORY: Her yeni konu kendi 3B setleri + proplari + karakterleriyle kurulur
+// ============================================================================
+export function createDynamicStory(config) {
+  const {
+    name,
+    theme = 'ottoman',
+    heroProp = 'dome_acoustic_jars',
+    leadId = 'lead',
+    leadArchetype = 'ottoman_elder',
+    sideArchetype = 'ottoman_young',
+    anchors = {}
+  } = config;
+
+  const PALETTES = {
+    ottoman: { wall: '#5d628c', stone: '#525678', dayWall: '#6d79a6', accent: '#b8323a' },
+    ancient: { wall: '#6c6284', stone: '#5e5672', dayWall: '#827aa6', accent: '#c48f44' },
+    science: { wall: '#4d6088', stone: '#465475', dayWall: '#6380ad', accent: '#3d98a8' },
+    modern:  { wall: '#525d7d', stone: '#4b536b', dayWall: '#6c7ea8', accent: '#b6444a' }
+  };
+  const pal = PALETTES[theme] || PALETTES.ottoman;
+
+  const GRADE = {
+    main: [1.0, 0.98, 1.02],
+    day:  [1.03, 1.0, 0.95],
+    mech: [0.95, 0.95, 1.08]
+  };
+  const FACE = {
+    main: [1.0, 0.985, 0.96],
+    day:  [1.0, 1.0, 0.985],
+    mech: [0.94, 0.96, 1.0]
+  };
+  const tintFor = (s) => [FACE[s][0] / GRADE[s][0], FACE[s][1] / GRADE[s][1], FACE[s][2] / GRADE[s][2]];
+
+  return {
+    NAME: name,
+    FPS: 30,
+
+    async setup(ctx) {
+      const { THREE, scene, W } = ctx;
+      const reg = new CharacterRegistry();
+
+      const tWall = D(wallTex(pal.wall), { rep: [6, 3] });
+      const tStone = D(stoneTex(pal.stone), { rep: [6, 6] });
+      const tWood = D(woodTex('#7d553f'), { rep: [3, 2] });
+      const tCarpet = D(carpetTex(), { rep: [3, 3] });
+      const tCini = D(ciniTex(), { rep: [10, 1] });
+      const tFriz = D(frizTex(), { rep: [4, 1] });
+      const tDome = D(domeTex(), { rep: [1, 1] });
+      const textures = { tWall, tStone, tWood, tCarpet, tCini, tFriz, tDome };
+
+      // SET 1 (x = 0): ANA SAHNE (konuya ozgu 3B hero prop + donem mimarisi)
+      const setMain = new THREE.Group();
+      scene.add(setMain);
+      setMain.add(new THREE.HemisphereLight('#8892ee', '#4f427c', 1.45));
+      const moon = keySpot('#a3b8ff', 2.8, [-6, 10, 9], [0, 2, -2], 0.55);
+      setMain.add(moon, moon.target);
+
+      const floor1 = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), painted(theme === 'ottoman' ? tCarpet : tStone));
+      floor1.rotation.x = -Math.PI / 2;
+      floor1.receiveShadow = true;
+      setMain.add(floor1);
+
+      const backWall1 = holedWall(20, 12, [-1.5, 2.2, 1.5, 5.6], painted(tWall), { tileW: 3, tileH: 3 });
+      backWall1.position.set(0, 0, -5);
+      setMain.add(backWall1);
+
+      for (const s of [-1, 1]) {
+        const sw = new THREE.Mesh(new THREE.PlaneGeometry(20, 12), painted(tWall));
+        sw.position.set(s * 8.5, 6, 4);
+        sw.rotation.y = -s * Math.PI / 2;
+        setMain.add(sw);
+      }
+
+      const vista1 = new THREE.Mesh(new THREE.PlaneGeometry(7, 5), vistaMat(nightCityTex(), { gain: 1.05 }));
+      vista1.position.set(0, 3.8, -6.2);
+      setMain.add(vista1);
+
+      const friz1 = new THREE.Mesh(new THREE.PlaneGeometry(19.6, 0.95), painted(tFriz));
+      friz1.position.set(0, 1.5, -4.94);
+      setMain.add(friz1);
+      if (theme === 'ottoman') {
+        const cini1 = new THREE.Mesh(new THREE.PlaneGeometry(19.6, 0.92), painted(tCini));
+        cini1.position.set(0, 0.46, -4.94);
+        setMain.add(cini1);
+      }
+
+      const arch1 = voussoirArch({ span: 12, rise: 3.6, stones: 19, colorA: pal.accent });
+      arch1.position.set(0, 5.6, -4.6);
+      setMain.add(arch1);
+
+      const lamp1 = kandil({ chain: 1.9, s: 1.05, light: 7.5, range: 11, decay: 1.6, halo: 0.7 });
+      lamp1.group.position.set(1.35, 4.3, 0.2);
+      setMain.add(lamp1.group);
+
+      const hero1 = buildHeroProp(THREE, heroProp, setMain, textures);
+      hero1.group.position.set(0.6, 0, -0.4);
+
+      beam(setMain, [0, 5.2, -4.8], [0.8, 0.2, 1.2], { r0: 0.6, r1: 2.1, color: '#9fb8ff', strength: 0.22 });
+
+      // Karakterler (CharacterRegistry ile kilitli ve farkli kiyafetli!)
+      const lead = new Toon(setMain, reg.resolve(leadId, leadArchetype)).setPos(-0.75, 0, 0.45);
+      const critic = new Toon(setMain, reg.resolve('critic', sideArchetype)).setPos(-2.35, 0, -0.4);
+      const witness = new Toon(setMain, reg.resolve('witness', sideArchetype, { hat: 'beret' })).setPos(2.35, 0, -0.5);
+      const armLead = new Arm3D(setMain, lead);
+      shadows(setMain);
+
+      // SET 2 (x = 200): GUNDUZ BENZETME / AVLU SAHNESI
+      const setDay = new THREE.Group();
+      setDay.position.set(200, 0, 0);
+      scene.add(setDay);
+      setDay.add(new THREE.HemisphereLight('#c4d8ff', '#6a5b88', 1.55));
+      const sunSpot = keySpot('#ffe4b4', 3.1, [205, 8, 6], [200, 1.5, -1], 0.6);
+      setDay.add(sunSpot, sunSpot.target);
+
+      const floor2 = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), painted(tStone));
+      floor2.rotation.x = -Math.PI / 2;
+      setDay.add(floor2);
+      const wall2 = holedWall(14, 8, [-1.4, 1.8, 1.4, 4.4], painted(D(wallTex(pal.dayWall), { rep: [4, 2] })), { tileW: 3, tileH: 3 });
+      wall2.position.set(0, 0, -3.5);
+      setDay.add(wall2);
+      for (const s of [-1, 1]) {
+        const sw = new THREE.Mesh(new THREE.PlaneGeometry(14, 8), painted(D(wallTex(pal.dayWall), { rep: [4, 2] })));
+        sw.position.set(s * 5.8, 4, 2.5);
+        sw.rotation.y = -s * Math.PI / 2;
+        setDay.add(sw);
+      }
+      const vista2 = new THREE.Mesh(new THREE.PlaneGeometry(6, 4.5), vistaMat(dayGardenTex(), { gain: 1.0 }));
+      vista2.position.set(0, 3.1, -4.6);
+      setDay.add(vista2);
+      const dayLamp = kandil({ chain: 0.9, s: 0.8, light: 4.5, range: 6, decay: 1.6, halo: 0.45 });
+      dayLamp.group.position.set(-1.3, 3.4, -0.5);
+      setDay.add(dayLamp.group);
+      const helper = new Toon(setDay, reg.resolve('helper', sideArchetype, { hat: 'cap' })).setPos(-0.7, 0, -0.2);
+      const dayTable = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.9, 1.1), painted(tWood));
+      dayTable.position.set(0.3, 0.45, -0.6);
+      setDay.add(dayTable);
+      shadows(setDay);
+
+      // SET 3 (x = 300): GECE YAKIN PLAN MEKANIZMA / SIR SAHNESI
+      const setMech = new THREE.Group();
+      setMech.position.set(300, 0, 0);
+      scene.add(setMech);
+      setMech.add(new THREE.HemisphereLight('#808ce8', '#483b72', 1.35));
+      const mMoon = keySpot('#9db8ff', 2.6, [304, 9, 7], [300, 2.2, 0], 0.55);
+      setMech.add(mMoon, mMoon.target);
+
+      const mFloor = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), painted(tStone));
+      mFloor.rotation.x = -Math.PI / 2;
+      setMech.add(mFloor);
+      const mWall = new THREE.Mesh(new THREE.PlaneGeometry(16, 10), painted(tWall));
+      mWall.position.set(0, 5, -4);
+      setMech.add(mWall);
+      const mFriz = new THREE.Mesh(new THREE.PlaneGeometry(16, 0.95), painted(tFriz));
+      mFriz.position.set(0, 1.65, -3.92);
+      setMech.add(mFriz);
+      for (const s of [-1, 1]) {
+        const sw = new THREE.Mesh(new THREE.PlaneGeometry(16, 10), painted(tWall));
+        sw.position.set(s * 6.5, 5, 3);
+        sw.rotation.y = -s * Math.PI / 2;
+        setMech.add(sw);
+      }
+      const mLamp = kandil({ chain: 1.3, s: 1.1, light: 7, range: 10, decay: 1.6, halo: 0.7 });
+      mLamp.group.position.set(0, 4.4, 0);
+      setMech.add(mLamp.group);
+      const heroMech = buildHeroProp(THREE, heroProp, setMech, textures);
+      heroMech.group.position.set(0, 0.2, 0);
+      const flowRibbon = ribbon(
+        setMech,
+        [[0, 1.4, 0], [0.8, 2.2, 0.3], [1.2, 3.0, -0.2], [0.2, 3.8, 0.2], [-0.9, 4.2, -0.1]],
+        { color: '#c4dcff', radius: 0.045, opacity: 0.72 }
+      );
+      shadows(setMech);
+
+      // Atmosferik parcaciklar
+      const smoke = new Smoke(scene, { color: '#b9adb8', maxPoints: 2400, H: ctx.height, near: 1.5 });
+      smoke.add({
+        n: 60, size: 0.4, alpha: 0.24, speed: 0.22, seed: 2,
+        on: () => true,
+        path: (u, t) => [0.6 + Math.sin(u * 8 + t) * 0.4, 1.4 + u * 4.5, -0.4 + Math.cos(u * 6 + t) * 0.3]
+      });
+
+      // KELIMELERE BAGLI KAMERA YOLU + SEAMLESS LOOP
+      const dur = ctx.words.length ? ctx.words[ctx.words.length - 1].end + 0.15 : 35;
+      const pick = (k, def) => {
+        const t = anchors[k] ? W(anchors[k]) : 0;
+        return t > 0.2 ? t : def;
+      };
+      const tWide = pick('wide', 1.4);
+      const tClimb = pick('climb', 3.0);
+      const tBakin = pick('bakin', 4.6);
+      const tObj = Math.max(tBakin + 2.8, pick('objection', 8.5));
+      const tProb = Math.max(tObj + 3.2, pick('problem', 12.5));
+      const tSecret = Math.max(tProb + 4.2, pick('secret', 17.5));
+      const tAnalogy = Math.max(tSecret + 3.2, pick('analogy', 21.5));
+      const tReveal = Math.max(tAnalogy + 4.0, pick('reveal', 26.5));
+      const tFinale = Math.max(tReveal + 3.4, pick('finale', dur - 3.6));
+      const tLoop = Math.max(tFinale + 1.3, dur - 0.15);
+
+      const START_POS = [-0.2, 1.95, 4.5];
+      const START_LOOK = [0.05, 1.55, -0.35];
+
+      const cp = new CamPath(
+        [
+          { t: 0, pos: START_POS, look: START_LOOK, fov: 48, creep: 0.28, drift: 0.06 },
+          { t: tWide + 0.4, move: 'glide', dur: 0.85, pos: [0.5, 2.3, 5.4], look: [0.2, 2.2, -0.6], fov: 56, creep: 0.28, drift: 0.12 },
+          { t: tClimb + 0.35, move: 'glide', dur: 1.0, pos: [1.7, 2.6, 3.6], look: [0.6, 2.0, -0.4], fov: 44, creep: 0.3, drift: 0.1 },
+          { t: tBakin + 0.15, move: 'whip', dur: 0.32, pos: [-0.9, 1.75, 4.3], look: [-0.3, 1.6, -0.2], fov: 50, creep: 0.26, drift: 0.12 },
+          { t: tObj + 0.25, move: 'glide', dur: 1.1, pos: [-2.1, 1.7, 3.2], look: [-2.1, 1.6, -0.4], fov: 45, creep: 0.26, drift: 0.1 },
+          { t: tProb + 0.2, move: 'glide', dur: 1.0, pos: [-0.8, 1.8, 3.7], look: [0.3, 1.7, -0.3], fov: 48, creep: 0.26, drift: 0.1 },
+          { t: tProb + 2.2, move: 'glide', dur: 1.1, pos: [1.5, 2.2, 3.0], look: [0.6, 1.6, -0.4], fov: 42, creep: 0.28, drift: 0.08 },
+          { t: tSecret + 0.15, move: 'whip', dur: 0.32, pos: [300.5, 2.1, 3.8], look: [300.0, 1.8, 0.0], fov: 48, creep: 0.28, drift: 0.1 },
+          { t: tAnalogy, move: 'cut', pos: [200.2, 1.75, 3.5], look: [199.9, 1.45, -0.5], fov: 49, creep: 0.26, drift: 0.1 },
+          { t: tReveal + 0.15, move: 'whip', dur: 0.32, pos: [301.2, 2.4, 4.2], look: [300.0, 1.9, 0.0], fov: 48, creep: 0.28, drift: 0.12 },
+          { t: tFinale + 0.1, move: 'whip', dur: 0.32, pos: [-0.45, 1.72, 2.9], look: [-0.55, 1.62, 0.35], fov: 42, creep: 0.22, drift: 0.05 },
+          { t: tLoop, move: 'glide', dur: 1.15, pos: START_POS, look: START_LOOK, fov: 48, creep: 0.0, drift: 0.0 }
+        ],
+        { fps: 30, creep: 0.27, drift: 0.11 }
+      );
+      cp.kick(tObj, 0.8);
+      cp.kick(tSecret, 1.0);
+      cp.kick(tFinale, 0.9);
+
+      return {
+        sets: { setMain, setDay, setMech },
+        cast: { [leadId]: lead, critic, witness, helper },
+        dyn: { lamp1, dayLamp, mLamp, hero1, heroMech, armLead, flowRibbon, smoke },
+        cp,
+        times: { tBakin, tObj, tProb, tSecret, tAnalogy, tReveal, tFinale, dur }
+      };
+    },
+
+    CUES(ctx, st) {
+      const { times } = st;
+      return [
+        { t: Math.max(0, times.tBakin - 0.1), type: 'whoosh', dur: 0.35 },
+        { t: Math.max(0, times.tSecret - 0.1), type: 'whoosh', dur: 0.35 },
+        { t: Math.max(0, times.tReveal - 0.1), type: 'whoosh', dur: 0.35 },
+        { t: times.tObj, type: 'laugh', dur: 0.45 },
+        { t: times.tProb, type: 'boom', dur: 0.5 },
+        { t: times.tAnalogy, type: 'cut', dur: 0.2 },
+        { t: times.tFinale, type: 'shimmer', dur: 0.85 }
+      ];
+    },
+
+    frame(t, ctx, st) {
+      const { env, A } = ctx;
+      const { sets, cast, dyn, cp, times } = st;
+      const cam = cp.at(t);
+      const cx = cam.pos.x;
+      const activeSet = cx < 100 ? 'main' : cx < 250 ? 'day' : 'mech';
+
+      sets.setMain.visible = activeSet === 'main';
+      sets.setDay.visible = activeSet === 'day';
+      sets.setMech.visible = activeSet === 'mech';
+
+      dyn.lamp1.haloK = t < 2.0 ? 0.3 : 0.72;
+      dyn.lamp1.flicker(t);
+      dyn.dayLamp.flicker(t + 0.7);
+      dyn.mLamp.flicker(t + 1.9);
+
+      const mechProg = ramp(t, times.tSecret - 0.5, times.tReveal + 2.5);
+      dyn.hero1.update(t, mechProg);
+      dyn.heroMech.update(t, mechProg);
+      dyn.flowRibbon.update(t);
+      dyn.smoke.update(t);
+
+      const mouthVal = flap(env, t, 30);
+      const lead = cast[leadId];
+      const mainTint = tintFor('main');
+
+      lead.setTint(mainTint);
+      lead.faceCamera(cam.pos);
+      lead.draw({
+        expr: t >= times.tFinale - 0.1 ? 'proud' : t >= times.tObj ? 'smug' : 'focused',
+        mouth: t >= times.tFinale ? mouthVal * 0.65 : 0,
+        look: lerp(0.45, 0.08, ramp(t, times.tFinale - 0.2, times.tFinale + 0.4)),
+        blink: blinkAt(t, 1, [A(anchors.wide || ''), A(anchors.finale || '')]),
+        noArmR: true,
+        armL: [-20, 62],
+        propL: 'scroll',
+        lit: 1,
+        shade: '#d6d1f2',
+        rim: { color: '#ffb45a', a: 0.36 }
+      });
+      dyn.armLead.visible = activeSet === 'main';
+      if (activeSet === 'main') {
+        dyn.armLead.set(1, [0.25, 1.35, -0.25], { sag: 0.05 });
+        lead.castFrom(dyn.lamp1.flameAt());
+      }
+
+      const laughing = t >= times.tObj - 0.1 && t < times.tProb;
+      cast.critic.setTint(mainTint);
+      cast.critic.faceCamera(cam.pos);
+      cast.critic.draw({
+        expr: laughing ? 'laugh' : 'surprised',
+        mouth: laughing ? mouthVal : 0,
+        look: 0.4,
+        blink: blinkAt(t, 2, []),
+        lit: 1,
+        shade: '#d6d1f2'
+      });
+      cast.critic.castFrom(dyn.lamp1.flameAt());
+
+      cast.witness.setTint(mainTint);
+      cast.witness.faceCamera(cam.pos);
+      cast.witness.draw({
+        expr: laughing ? 'grin' : 'worried',
+        look: -0.35,
+        blink: blinkAt(t, 3, []),
+        lit: -1,
+        shade: '#d6d1f2'
+      });
+      cast.witness.castFrom(dyn.lamp1.flameAt());
+
+      cast.helper.setTint(tintFor('day'));
+      cast.helper.faceCamera(cam.pos);
+      cast.helper.draw({
+        expr: 'surprised',
+        look: 0.4,
+        blink: blinkAt(t, 5, []),
+        lit: 1,
+        shade: '#e8e3f4'
+      });
+      cast.helper.castFrom(dyn.dayLamp.flameAt());
+
+      const lookMap = {
+        main: { focus: 3.4, coc: t < 2.2 ? 2.2 : 0, range: 6, sat: 1.24, contrast: 1.16, lift: [0.125, 0.105, 0.19], bloom: 0.9, vignette: 0.2, tint: GRADE.main },
+        day:  { focus: 3.6, coc: 1.6, range: 6, sat: 1.38, contrast: 1.14, lift: [0.11, 0.1, 0.15], bloom: 0.72, vignette: 0.16, tint: GRADE.day },
+        mech: { focus: 3.8, coc: 1.5, range: 6, sat: 1.26, contrast: 1.18, lift: [0.13, 0.11, 0.205], bloom: 0.92, vignette: 0.14, tint: GRADE.mech }
+      };
+
+      return {
+        cam,
+        look: {
+          ...lookMap[activeSet],
+          blur: cp.moving > 0.15 ? 10 : 0,
+          flash: cp.isCut ? 0.2 : 0
+        }
+      };
+    }
+  };
+}

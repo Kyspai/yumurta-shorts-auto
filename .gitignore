@@ -1,0 +1,17 @@
+node_modules/
+engine/node_modules/
+.env
+KNOWLEDGE_BASE.md
+PROJECT_AUDIT_REPORT.md
+DAILY_REPORT.md
+GROWTH_LOG.md
+HOTFIX_LOG.md
+stories/*/SCRIPT.md
+stories/*/out/*.mp4
+stories/*/out/stills/
+stories/*/out/_qc_tmp/
+stories/*/voice/ham.wav
+stories/*/audio/music.wav
+stories/*/audio/sfx.wav
+stories/*/audio/mix.wav
+*.log

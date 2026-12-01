@@ -1,0 +1,82 @@
+[
+  {
+    "slug": "devekusu-yumurtasi",
+    "title": "Mimar Sinan Neden Avizelere Devekuşu Yumurtası Astı?",
+    "angle": "Süleymaniye'de yüzyıllarca örümcek ağı tutmayan dev kubbenin sırrı",
+    "theme": "ottoman",
+    "hero_prop": "dome_acoustic_jars",
+    "lead_id": "sinan",
+    "lead_archetype": "ottoman_elder",
+    "side_archetype": "ottoman_young"
+  },
+  {
+    "slug": "yuruyen-kosk",
+    "title": "Atatürk Tek Bir Çınar Dalı İçin Koskoca Köşkü Nasıl Yürüttü?",
+    "angle": "1930'da Yalova'da raylar üzerinde 4,8 metre kaydırılan iki katlı bina",
+    "theme": "modern",
+    "hero_prop": "mansion_tree_rails",
+    "lead_id": "ataturk",
+    "lead_archetype": "modern_officer",
+    "side_archetype": "modern_scientist"
+  },
+  {
+    "slug": "suleymaniye-akustik-kup",
+    "title": "Mimar Sinan Kubbenin İçine Neden Boş Küpler Gömdü?",
+    "angle": "Mikrofonsuz 5 bin kişiye ses ulaştıran Helmholtz rezonatörü sırrı",
+    "theme": "ottoman",
+    "hero_prop": "dome_acoustic_jars",
+    "lead_id": "sinan",
+    "lead_archetype": "ottoman_elder",
+    "side_archetype": "ottoman_young"
+  },
+  {
+    "slug": "roma-betonu-deniz-suyu",
+    "title": "Roma Limanları 2 Bin Yıldır Deniz Suyunda Neden Çürümüyor?",
+    "angle": "Tuzlu suyla temas ettikçe kendini onaran volkanik kül ve kireç kristalleri",
+    "theme": "ancient",
+    "hero_prop": "roman_harbor_sea",
+    "lead_id": "vitruvius",
+    "lead_archetype": "roman_general",
+    "side_archetype": "medieval_king"
+  },
+  {
+    "slug": "piri-reis-haritasi",
+    "title": "Piri Reis 1513'te Hiç Görmediği Amerika Kıyılarını Nasıl Çizdi?",
+    "angle": "Yirmi farklı portolan haritasını tek düzlemde birleştiren rüzgâr gülü geometrisi",
+    "theme": "science",
+    "hero_prop": "captain_map_table",
+    "lead_id": "piri_reis",
+    "lead_archetype": "ottoman_young",
+    "side_archetype": "renaissance_genius"
+  },
+  {
+    "slug": "arsimet-burgu",
+    "title": "Arşimet Suyu Yokuş Yukarı Nasıl Akıttı?",
+    "angle": "Eğik silindir içindeki vida mekanizmasıyla yerçekimini kandıran pompa",
+    "theme": "ancient",
+    "hero_prop": "science_mechanism",
+    "lead_id": "arsimet",
+    "lead_archetype": "roman_general",
+    "side_archetype": "renaissance_genius"
+  },
+  {
+    "slug": "istanbul-su-terazisi",
+    "title": "Osmanlı'da Elektrik Olmadan Su Yokuş Yukarı Nasıl Çıkıyordu?",
+    "angle": "Bileşik kaplar prensibiyle çalışan taş su terazileri",
+    "theme": "ottoman",
+    "hero_prop": "science_mechanism",
+    "lead_id": "sinan",
+    "lead_archetype": "ottoman_elder",
+    "side_archetype": "ottoman_young"
+  },
+  {
+    "slug": "antik-yunan-bilgisayari",
+    "title": "2 Bin Yıllık Batıktan Çıkan Bronz Dişliler Ne Hesaplıyordu?",
+    "angle": "Antikitera mekanizmasının güneş ve ay tutulmalarını öngören dişli sistemi",
+    "theme": "ancient",
+    "hero_prop": "antikythera_gears",
+    "lead_id": "hipparchus",
+    "lead_archetype": "roman_general",
+    "side_archetype": "renaissance_genius"
+  }
+]
