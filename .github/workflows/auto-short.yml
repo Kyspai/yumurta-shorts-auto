@@ -2,8 +2,8 @@ name: Auto Yumurta Short (Produce -> QC -> Publish)
 
 on:
   schedule:
-    # Her gun 18:00 TRT (15:00 UTC)
-    - cron: '0 15 * * *'
+    # Her gun 18:45 TRT (15:45 UTC) -> ~10 dk render+QC -> tam 19:00 TRT Prime Time yayin!
+    - cron: '45 15 * * *'
   workflow_dispatch:
     inputs:
       story:
