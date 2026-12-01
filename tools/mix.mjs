@@ -121,13 +121,20 @@ export function mixAudio(storyDir) {
 
   for (const c of cuesData.cues || []) addCue(sfx, c);
 
+  // Plot-twist oncesi 0.8 sn sessizlik dramasi (muzik tamamen kesilir -> merak vakumu)
+  const dropCue = (cuesData.cues || []).find((c) => c.type === 'boom');
+  const dropStart = dropCue ? Math.max(0, dropCue.t - 0.85) : -10;
+  const dropEnd = dropCue ? dropCue.t : -10;
+
   // Konusma zarfiyla %50 ducking; hafif ud (~-21 dB), sfx (~-15 dB)
   const mixed = new Float32Array(n);
   let env = 0;
   for (let i = 0; i < n; i++) {
+    const t = i / SR;
     const v = Math.abs(voice[i]);
     env = env * 0.996 + v * 0.004;
-    const duck = env > 0.025 ? 0.45 : 1.0;
+    const silenceDrop = t >= dropStart && t <= dropEnd ? 0.0 : 1.0;
+    const duck = (env > 0.025 ? 0.45 : 1.0) * silenceDrop;
     mixed[i] = voice[i] * 0.98 + music[i] * 0.08 * duck + sfx[i] * 0.14;
   }
 
