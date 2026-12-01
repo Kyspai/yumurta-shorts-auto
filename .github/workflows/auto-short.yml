@@ -40,11 +40,11 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Install system deps (ffmpeg + Chromium)
+      - name: Install system deps (ffmpeg)
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg chromium-browser || sudo apt-get install -y ffmpeg chromium
-          which google-chrome || which chromium-browser || which chromium
+          sudo apt-get install -y ffmpeg
+          which google-chrome || which google-chrome-stable || which chromium
 
       - name: Install project and engine dependencies
         run: |
