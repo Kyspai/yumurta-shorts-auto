@@ -70,8 +70,8 @@ function buildHeroProp(THREE, type, parent, textures) {
     const rings = [];
     for (let i = 0; i < 4; i++) {
       const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(0.45, 0.028, 8, 32),
-        new THREE.MeshBasicMaterial({ color: HDR(1.8, 2.3, 3.2), transparent: true, opacity: 0.75 })
+        new THREE.TorusGeometry(0.45, 0.025, 8, 32),
+        new THREE.MeshBasicMaterial({ color: '#8cc4ff', transparent: true, opacity: 0.55 })
       );
       ring.position.set(0, 2.3, -0.5);
       ring.layers.set(1);
@@ -98,7 +98,7 @@ function buildHeroProp(THREE, type, parent, textures) {
     g.add(pier, sea);
 
     const crystals = [];
-    const cMat = new THREE.MeshBasicMaterial({ color: HDR(1.6, 2.0, 2.6) });
+    const cMat = new THREE.MeshLambertMaterial({ color: '#cfe8ff' });
     for (let i = 0; i < 8; i++) {
       const cr = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), cMat);
       cr.position.set(-0.9 + (i % 4) * 0.6, 0.8 + Math.floor(i / 4) * 0.45, 1.12);
@@ -172,7 +172,7 @@ function buildHeroProp(THREE, type, parent, textures) {
     const core = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.7, 10), new THREE.MeshLambertMaterial({ color: '#c89b4b' }));
     core.position.copy(tube.position);
     core.rotation.copy(tube.rotation);
-    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 14), new THREE.MeshBasicMaterial({ color: HDR(1.9, 2.4, 3.2) }));
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 14), new THREE.MeshLambertMaterial({ color: '#9ed0ff' }));
     orb.position.set(0.45, 2.6, 0);
     orb.layers.set(1);
     g.add(base, tube, core, orb);
