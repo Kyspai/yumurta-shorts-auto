@@ -59,4 +59,10 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
           git add engine/ tools/ qa/ publish/ topics.json .github/
           git diff --cached --quiet || (git commit -m "hotfix: auto-remediate failed run ${{ github.event.workflow_run.id }}" && git pull --rebase && git push)
-          gh workflow run auto-short.yml --repo "${{ github.repository }}" -f publish=true -f scale=0.4
+          # Prime Time korumasi: sadece 09:00-19:00 UTC (12:00-22:00 TRT) arasinda otomatik yayinla
+          HOUR_UTC=$(date -u +%H)
+          if [ "$HOUR_UTC" -ge 9 ] && [ "$HOUR_UTC" -le 19 ]; then
+            gh workflow run auto-short.yml --repo "${{ github.repository }}" -f publish=true -f scale=0.4
+          else
+            echo "Gece saati (UTC $HOUR_UTC), otomatik yayin 19:00 TRT Prime Time cron una birakildi."
+          fi
