@@ -47,10 +47,23 @@ export async function generateStoryFromTopic(rootDir, topicArg = null) {
     throw new Error(`Yeni hikaye uretmek icin GEMINI_API_KEY gerekli (${chosen.slug}).`);
   }
 
+  // Analitik geri bildirim: en cok izlenen/paylasilan onceki kanca stilini prompt'a besle
+  let analyticsHint = '';
+  const anPath = path.join(rootDir, 'out_analytics.json');
+  if (fs.existsSync(anPath)) {
+    try {
+      const an = JSON.parse(fs.readFileSync(anPath, 'utf8'));
+      const best = (an.instagram || []).sort((a, b) => (b.views + b.shares * 10) - (a.views + a.shares * 10))[0];
+      if (best && best.title) {
+        analyticsHint = `\nKAZANAN PERFORMANS REFERANSI (bu kanca ritmini ornek al): "${best.title}" (views=${best.views}, shares=${best.shares})\n`;
+      }
+    } catch {}
+  }
+
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
   const prompt = `Sen "yumurta-stili" dikey belgesel Short senaristisin.
 Konu: ${chosen.title}
-Aci: ${chosen.angle || ''}
+Aci: ${chosen.angle || ''}${analyticsHint}
 
 KATI KURALLAR:
 1. Metin Turkce, 88-98 kelime (34-40 saniye), 9 vurucu cumle.
@@ -138,12 +151,20 @@ KATI KURALLAR:
     path.join(storyDir, 'SCRIPT.md'),
     `# ${chosen.title}\n\n## Olgular\n${(data.facts || []).map((f) => `- ${f}`).join('\n')}\n\n## Metin\n${data.script}\n`
   );
+  const diagMap = {
+    dome_acoustic_jars: { type: 'acoustic_wave', label: 'HELMHOLTZ AKUSTİK KÜP KESİTİ', t_start: 16.5, dur: 3.2 },
+    mansion_tree_rails: { type: 'rail_shift', label: 'RAYLI KÖŞK KAYDIRMA KESİTİ', t_start: 16.5, dur: 3.2 },
+    antikythera_gears:  { type: 'gear_ratio', label: 'BRONZ DİŞLİ ÇARK ORANI', t_start: 16.5, dur: 3.2 }
+  };
+  const diagram = diagMap[chosen.hero_prop] || { type: 'fluid_pressure', label: 'MEKANİZMA KESİT DİYAGRAMI', t_start: 16.5, dur: 3.2 };
+
   fs.writeFileSync(
     path.join(storyDir, 'metadata.json'),
     JSON.stringify(
       {
         slug: chosen.slug,
         hook_card: data.hook_card || chosen.title.split(' ').slice(0, 5).join(' '),
+        diagram,
         title: data.youtube_title,
         youtube_description: data.youtube_description,
         instagram_caption: data.instagram_caption,
