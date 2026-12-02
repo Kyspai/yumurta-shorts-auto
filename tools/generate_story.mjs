@@ -60,19 +60,29 @@ export async function generateStoryFromTopic(rootDir, topicArg = null) {
     } catch {}
   }
 
+  const STYLES = {
+    detective_mystery: 'GIZEM COZUCU TARZ: Sasirtici bir ipucuyla ac, adim adim gizemi coz, finalde tek vurucu gercegi patlat.',
+    myth_buster: 'EFSANE YIKICI TARZ: Herkesin dogru sandigi bir yanilgiyla basla, gercek bilimsel/tarihi mekanizmayi net bir ters koseyle acikla.',
+    engineering_marvel: 'MUHENDISLIK DEHASI TARZ: Imkansiz gorunen bir sorunla basla, mucidin dahiyane cozumunu somut bir ornekle goster.',
+    dramatic_story: 'CANLI HIKAYE TARZ: O gun orada yasanan somut bir anla basla, karakterin beklenmedik hamlesiyle sonlandir.'
+  };
+  const styleKey = chosen.narrative_style || Object.keys(STYLES)[used.length % 4];
+  const styleGuide = STYLES[styleKey] || STYLES.engineering_marvel;
+
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
   const prompt = `Sen "yumurta-stili" dikey belgesel Short senaristisin.
 Konu: ${chosen.title}
-Aci: ${chosen.angle || ''}${analyticsHint}
+Aci: ${chosen.angle || ''}
+ANLATIM TARZI (her video farkli tarzda olmali): ${styleGuide}${analyticsHint}
 
 KATI KURALLAR:
-1. Metin Turkce, 88-98 kelime (34-40 saniye), 9 vurucu cumle.
-2. Ilk kelime 0.0 sn, selam/giris yok. Ilk cumle paradoks kanca.
-3. Ikinci cumle veya aciklamaya geciste mutlaka "Bakın," kullan.
-4. Bir itiraz/gulme repligi tirnak icinde olsun.
-5. Gercek mekanizmayi gundelik bir benzetmeyle acikla.
+1. Metin AKICI, DOGAL VE KURALLI TURKCE olsun (Ozne-Nesne-Yuklem). ASLA devrik cumle, ASLA ceviriden bozma yapay ifade kullanma!
+2. Uzunluk: 85-98 kelime (32-38 saniye), 8-9 kisa ve vurucu cumle.
+3. Ilk kelime 0.0 sn, selam/giris yok. Ilk cumle dogrudan merak kancasi olsun.
+4. Metnin bir yerinde dinleyiciyi icine ceken dogal bir "Bakın," gecisi bulunsun (ama klise kalip tekrari yapma).
+5. Bir karakterin kisa tepki/itiraz repligi tirnak icinde olsun.
 6. Celiskili tarih/rakam verme ("275" yerine "yuzlerce").
-7. SEAMLESS LOOP KURALI: Son cumle yarim kesilip ("...iste tam da bu yuzden") dogrudan ilk cumlenin basina anlamca kusursuz baglansin.
+7. DOGAL DONGU: Son cumle devrik olmadan dogal sekilde ilk cumlenin basina anlamca akiskan baglansin (hep ayni "iste tam da bu yuzden" klisesini kullanma, konuya ozel dogal baglanti kur).
 8. Yalnizca asagidaki JSON formatini dondur:
 {
   "script": "...",
@@ -118,28 +128,26 @@ KATI KURALLAR:
   if (!res) throw lastErr || new Error('Tum Gemini modelleri basarisiz oldu.');
   const data = JSON.parse(res.text);
 
-  // Kelime sayisi kilidi: 84 kelimeden kisaysa (30s alti) otomatik genislet
+  // Turkce akicilik & devrik cumle temizligi + kelime sayisi kilidi
   let wc = (data.script || '').trim().split(/\s+/).filter(Boolean).length;
-  if (wc < 84) {
-    console.warn(`[generate_story] Metin kisa (${wc} kelime), 92-100 kelimeye genisletiliyor...`);
-    try {
-      const exp = await ai.models.generateContent({
-        model: 'gemini-3.8-flash',
-        contents: [{
-          parts: [{
-            text: `Asagidaki Turkce kisa belgesel metnini TAM 92 ile 100 kelime arasina genislet. "Bakın," gecisini, tirnakli itiraz repligini, gundelik benzetmeyi ve basa baglanan yarim son cumleyi ("...iste tam da bu yuzden") mutlaka koru. Sadece genisletilmis metni duz yazi olarak dondur:\n\n${data.script}`
-          }]
+  try {
+    const polish = await ai.models.generateContent({
+      model: 'gemini-3.8-flash',
+      contents: [{
+        parts: [{
+          text: `Sen usta bir Turkce belgesel metin editorusun. Asagidaki metindeki TUM devrik cumleleri, anlatim bozukluklarini ve yapay ifadeleri duzelt; dogal, kuralli (Ozne-Nesne-Yuklem), akici ve kulaga cok guzel gelen bir Turkceye cevir. Uzunluk mutlaka 85 ile 98 kelime arasinda olsun. "Bakın," gecisini koru. Sadece duzeltilmis metni duz yazi olarak dondur:\n\n${data.script}`
         }]
-      });
-      const expanded = (exp.text || '').trim().replace(/^["']|["']$/g, '');
-      if (expanded.split(/\s+/).length >= 82) {
-        data.script = expanded;
-        wc = expanded.split(/\s+/).length;
-        console.log(`[generate_story] Genisletildi: ${wc} kelime.`);
-      }
-    } catch (e) {
-      console.warn('[generate_story] Genisletme atlandi:', e.message);
+      }]
+    });
+    const cleaned = (polish.text || '').trim().replace(/^["']|["']$/g, '');
+    const cwc = cleaned.split(/\s+/).filter(Boolean).length;
+    if (cwc >= 78 && cwc <= 112) {
+      data.script = cleaned;
+      wc = cwc;
+      console.log(`[generate_story] Turkce editor gecisi tamamlandi (${wc} kelime).`);
     }
+  } catch (e) {
+    console.warn('[generate_story] Turkce editor gecisi atlandi:', e.message);
   }
 
   fs.mkdirSync(path.join(storyDir, 'voice'), { recursive: true });
@@ -179,6 +187,7 @@ KATI KURALLAR:
   const cfg = {
     name: chosen.slug,
     theme: chosen.theme || data.theme || 'ottoman',
+    envType: chosen.env_type || null,
     heroProp: chosen.hero_prop || data.hero_prop || 'science_mechanism',
     leadId: chosen.lead_id || data.lead_id || chosen.slug.split('-')[0],
     leadArchetype: chosen.lead_archetype || data.lead_archetype || 'ottoman_elder',
