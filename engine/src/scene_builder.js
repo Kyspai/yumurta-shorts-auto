@@ -159,6 +159,40 @@ function buildHeroProp(THREE, type, parent, textures) {
     anims.push((t) => {
       gears.forEach((x) => (x.gg.rotation.z = t * x.spd));
     });
+  } else if (type === 'astronomy_astrolabe') {
+    // 6) Donen ic ice pirinc usturlap / gok kuresi halkalari
+    const brass = new THREE.MeshLambertMaterial({ color: '#d4a64a' });
+    const rings = [];
+    for (let i = 0; i < 3; i++) {
+      const r = new THREE.Mesh(new THREE.TorusGeometry(0.95 - i * 0.22, 0.045, 10, 28), brass);
+      r.position.set(0, 2.05, 0);
+      g.add(r);
+      rings.push(r);
+    }
+    const earth = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 12), new THREE.MeshLambertMaterial({ color: '#4678b4' }));
+    earth.position.set(0, 2.05, 0);
+    g.add(earth);
+    anims.push((t) => {
+      rings[0].rotation.y = t * 0.6;
+      rings[1].rotation.x = t * 0.85;
+      rings[2].rotation.z = t * 1.1;
+    });
+  } else if (type === 'lab_experiment') {
+    // 7) Modern bilim laboratuvari deney masasi + bobin + cam tup
+    const bench = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.9, 1.2), new THREE.MeshLambertMaterial({ color: '#4e5870' }));
+    bench.position.set(0, 0.45, 0);
+    const coil = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 1.35, 16), new THREE.MeshLambertMaterial({ color: '#c87e44' }));
+    coil.position.set(0, 1.55, 0);
+    const topRing = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.08, 10, 20), new THREE.MeshLambertMaterial({ color: '#9aa6bf' }));
+    topRing.rotation.x = Math.PI / 2;
+    topRing.position.set(0, 2.25, 0);
+    const spark = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), new THREE.MeshLambertMaterial({ color: '#9ad4ff' }));
+    spark.position.set(0, 2.55, 0);
+    g.add(bench, coil, topRing, spark);
+    anims.push((t) => {
+      spark.rotation.y = t * 4.0;
+      spark.scale.setScalar(0.85 + Math.sin(t * 9) * 0.25);
+    });
   } else {
     // 6) Genel bilimsel / mimari mekanizma (egik vida / su terazisi / icat modeli)
     const base = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.75, 0.35, 16), painted(textures.tStone));
@@ -333,6 +367,82 @@ export function createDynamicStory(config) {
           setMain.add(sw);
         }
         lamp1.group.position.set(1.5, 4.3, 0.2);
+        setMain.add(lamp1.group);
+      } else if (env === 'medieval_castle') {
+        // ORTACAG TAS KALE: Mazgalli tas burc duvarlari + kule kemeri
+        const floorC = new THREE.Mesh(new THREE.PlaneGeometry(22, 22), painted(tStone));
+        floorC.rotation.x = -Math.PI / 2;
+        setMain.add(floorC);
+        const wallC = holedWall(20, 11, [-0.9, 2.4, 0.9, 5.2], painted(tStone), { tileW: 2.5, tileH: 2.5 });
+        wallC.position.set(0, 0, -4.8);
+        setMain.add(wallC);
+        for (const s of [-1, 1]) {
+          const sw = new THREE.Mesh(new THREE.PlaneGeometry(18, 11), painted(tStone));
+          sw.position.set(s * 7.5, 5.5, 2.5);
+          sw.rotation.y = -s * Math.PI / 2;
+          setMain.add(sw);
+        }
+        const skyC = new THREE.Mesh(new THREE.PlaneGeometry(7, 5), vistaMat(nightCityTex(), { gain: 1.0 }));
+        skyC.position.set(0, 3.8, -6.0);
+        setMain.add(skyC);
+        lamp1.group.position.set(1.4, 4.1, 0.2);
+        setMain.add(lamp1.group);
+      } else if (env === 'modern_lab') {
+        // MODERN LABORATUVAR: Temiz panelli duvarlar + cam pencere + celik zemin
+        const floorL = new THREE.Mesh(new THREE.PlaneGeometry(22, 22), new THREE.MeshLambertMaterial({ color: '#424962' }));
+        floorL.rotation.x = -Math.PI / 2;
+        setMain.add(floorL);
+        const wallL = holedWall(18, 10, [-2.2, 2.0, 2.2, 5.0], new THREE.MeshLambertMaterial({ color: '#586485' }), { tileW: 3, tileH: 3 });
+        wallL.position.set(0, 0, -4.5);
+        setMain.add(wallL);
+        for (const s of [-1, 1]) {
+          const sw = new THREE.Mesh(new THREE.PlaneGeometry(16, 10), new THREE.MeshLambertMaterial({ color: '#4d5878' }));
+          sw.position.set(s * 7.2, 5, 2.5);
+          sw.rotation.y = -s * Math.PI / 2;
+          setMain.add(sw);
+        }
+        const skyL = new THREE.Mesh(new THREE.PlaneGeometry(8, 5), vistaMat(nightCityTex(), { gain: 1.1 }));
+        skyL.position.set(0, 3.5, -5.6);
+        setMain.add(skyL);
+        lamp1.group.position.set(1.5, 4.3, 0.2);
+        setMain.add(lamp1.group);
+      } else if (env === 'desert_caravan') {
+        // COL KERVANSARAYI: Sicak kum zemini + tas kemerli col avlusu + yildizli gece
+        const sand = new THREE.Mesh(new THREE.PlaneGeometry(28, 28), new THREE.MeshLambertMaterial({ color: '#8f7254' }));
+        sand.rotation.x = -Math.PI / 2;
+        setMain.add(sand);
+        const skyD = new THREE.Mesh(new THREE.PlaneGeometry(34, 18), vistaMat(nightCityTex(), { gain: 1.1 }));
+        skyD.position.set(0, 6.8, -8.2);
+        setMain.add(skyD);
+        for (const s of [-1, 1]) {
+          const sw = new THREE.Mesh(new THREE.PlaneGeometry(22, 16), vistaMat(nightCityTex(), { gain: 1.0 }));
+          sw.position.set(s * 10, 6.2, 1.5);
+          sw.rotation.y = -s * Math.PI / 2;
+          setMain.add(sw);
+        }
+        const archD = voussoirArch({ span: 9, rise: 3.2, stones: 15, colorA: '#b98856', colorB: '#e6d3b3' });
+        archD.position.set(0, 2.4, -4.5);
+        setMain.add(archD);
+        lamp1.group.position.set(1.5, 4.2, 0.2);
+        setMain.add(lamp1.group);
+      } else if (env === 'astronomy_tower') {
+        // GOZLEMEVI KULESI: Acik yildizli gokyuzu + yuvarlak tas korkuluk + rasat kemeri
+        const floorT = new THREE.Mesh(new THREE.PlaneGeometry(22, 22), painted(tStone));
+        floorT.rotation.x = -Math.PI / 2;
+        setMain.add(floorT);
+        const skyT = new THREE.Mesh(new THREE.PlaneGeometry(34, 18), vistaMat(nightCityTex(), { gain: 1.2 }));
+        skyT.position.set(0, 6.5, -7.5);
+        setMain.add(skyT);
+        for (const s of [-1, 1]) {
+          const sw = new THREE.Mesh(new THREE.PlaneGeometry(22, 16), vistaMat(nightCityTex(), { gain: 1.05 }));
+          sw.position.set(s * 9.5, 6.2, 1.5);
+          sw.rotation.y = -s * Math.PI / 2;
+          setMain.add(sw);
+        }
+        const parapet = new THREE.Mesh(new THREE.BoxGeometry(14, 1.1, 0.6), painted(tStone));
+        parapet.position.set(0, 0.55, -4.4);
+        setMain.add(parapet);
+        lamp1.group.position.set(1.6, 4.3, 0.2);
         setMain.add(lamp1.group);
       } else {
         // OSMANLI KUBBELI SALON: Kemer, cini, friz, hali
