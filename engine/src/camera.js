@@ -25,6 +25,7 @@ export class CamPath {
     this.creep = creep;
     this.drift = drift;
     this.kicks = [];
+    this.punches = [];
     this.moving = 0;
     this.isCut = false;
     this._lookOff = new THREE.Vector3();
@@ -32,6 +33,10 @@ export class CamPath {
 
   kick(t, amp = 1) {
     this.kicks.push({ t, amp });
+  }
+
+  punch(t, fovDrop = 5.5, dur = 0.36) {
+    this.punches.push({ t, fovDrop, dur });
   }
 
   _crept(a, t) {
@@ -72,7 +77,15 @@ export class CamPath {
       outLook.addScaledVector(right, sx * 0.5);
       outLook.y += sy * 0.5;
     }
-    return { pos: outPos, look: outLook, fov, roll: roll + sx * 20 };
+    let fovDelta = 0;
+    for (const p of this.punches) {
+      const dt = t - p.t;
+      if (dt >= 0 && dt <= p.dur) {
+        const u = dt / p.dur;
+        fovDelta -= p.fovDrop * (1 - u) * (1 - u);
+      }
+    }
+    return { pos: outPos, look: outLook, fov: Math.max(24, fov + fovDelta), roll: roll + sx * 20 };
   }
 
   at(t) {
