@@ -49,8 +49,13 @@ export function drawCaption(g, groups, t, W, H) {
   if (!active || !active.text) return;
 
   const age = Math.max(0, t - active.start);
-  const pop = age < 0.07 ? 1.06 - (age / 0.07) * 0.06 : 1;
-  const s = (74 * W) / 1080 * pop;
+  const txt = active.text;
+  const low = txt.toLocaleLowerCase('tr-TR');
+  const isDanger = /imkânsız|imkansız|çürüm|yasak|ölüm|felaket|hata|tehlike|sıfır|hiç/.test(low);
+  const isPower = isDanger || /^["“]|["”]$|\d|sırrı|dahi|neden|bakın|yüzlerce|binlerce|mucize|gerçek|aslında/.test(low);
+  const popPeak = isPower ? 1.12 : 1.06;
+  const pop = age < 0.08 ? popPeak - (age / 0.08) * (popPeak - 1) : 1;
+  const s = ((isPower ? 78 : 74) * W) / 1080 * pop;
   const y = H * 0.7;
 
   g.save();
@@ -65,11 +70,11 @@ export function drawCaption(g, groups, t, W, H) {
   g.shadowOffsetY = s * 0.06;
   g.strokeStyle = '#140c1c';
   g.lineWidth = s * 0.2;
-  g.strokeText(active.text, W / 2, y);
+  g.strokeText(txt, W / 2, y);
 
   g.shadowColor = 'transparent';
-  g.fillStyle = '#ffffff';
-  g.fillText(active.text, W / 2, y);
+  g.fillStyle = isDanger ? '#ff7070' : isPower ? '#ffd452' : '#ffffff';
+  g.fillText(txt, W / 2, y);
   g.restore();
 }
 
