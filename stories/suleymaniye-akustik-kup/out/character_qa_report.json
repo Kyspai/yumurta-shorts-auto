@@ -1,0 +1,195 @@
+{
+  "story": "suleymaniye-akustik-kup",
+  "timestamp": "2026-12-02T17:37:34.548Z",
+  "passed": true,
+  "characterCount": 4,
+  "distinctOutfitsOk": true,
+  "duplicateOutfits": [],
+  "vision": {
+    "skipped": true,
+    "error": "{\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNAVAILABLE\"}}",
+    "issues": []
+  },
+  "characters": [
+    {
+      "id": "sinan",
+      "spec": {
+        "height": 1.72,
+        "seed": 1,
+        "robe": "#2e3f6e",
+        "sash": "#b94148",
+        "hat": "turban",
+        "hatColor": "#f2eadb",
+        "beard": "long",
+        "beardColor": "#dcd9e4",
+        "headW": 276,
+        "headH": 258,
+        "id": "sinan",
+        "archetype": "ottoman_elder",
+        "collar": "kaftan"
+      },
+      "passed": true,
+      "checks": [
+        {
+          "id": "no_edge_clipping",
+          "ok": true,
+          "value": 0,
+          "target": "0 kesik kenar pikseli"
+        },
+        {
+          "id": "white_head",
+          "ok": true,
+          "value": "74.5%",
+          "target": ">=45% beyaz kafa"
+        },
+        {
+          "id": "plum_ink_features",
+          "ok": true,
+          "value": "23.0%",
+          "target": "3%-35% murdum cizgi/goz/kas"
+        },
+        {
+          "id": "outfit_integrity",
+          "ok": true,
+          "value": "100.0%",
+          "target": ">=55% kopuksuz govde/kiyafet"
+        }
+      ]
+    },
+    {
+      "id": "critic",
+      "spec": {
+        "height": 1.72,
+        "seed": 14,
+        "robe": "#355c63",
+        "sash": "#d49d46",
+        "hat": "fez",
+        "hatColor": "#a82936",
+        "beard": "mustache",
+        "beardColor": "#3f3548",
+        "headW": 276,
+        "headH": 258,
+        "id": "critic",
+        "archetype": "ottoman_young",
+        "collar": "kaftan"
+      },
+      "passed": true,
+      "checks": [
+        {
+          "id": "no_edge_clipping",
+          "ok": true,
+          "value": 0,
+          "target": "0 kesik kenar pikseli"
+        },
+        {
+          "id": "white_head",
+          "ok": true,
+          "value": "76.8%",
+          "target": ">=45% beyaz kafa"
+        },
+        {
+          "id": "plum_ink_features",
+          "ok": true,
+          "value": "18.4%",
+          "target": "3%-35% murdum cizgi/goz/kas"
+        },
+        {
+          "id": "outfit_integrity",
+          "ok": true,
+          "value": "100.0%",
+          "target": ">=55% kopuksuz govde/kiyafet"
+        }
+      ]
+    },
+    {
+      "id": "witness",
+      "spec": {
+        "height": 1.72,
+        "seed": 21,
+        "robe": "#355c63",
+        "sash": "#d49d46",
+        "hat": "beret",
+        "hatColor": "#a82936",
+        "beard": "mustache",
+        "beardColor": "#3f3548",
+        "headW": 276,
+        "headH": 258,
+        "id": "witness",
+        "archetype": "ottoman_young",
+        "collar": "kaftan"
+      },
+      "passed": true,
+      "checks": [
+        {
+          "id": "no_edge_clipping",
+          "ok": true,
+          "value": 0,
+          "target": "0 kesik kenar pikseli"
+        },
+        {
+          "id": "white_head",
+          "ok": true,
+          "value": "80.1%",
+          "target": ">=45% beyaz kafa"
+        },
+        {
+          "id": "plum_ink_features",
+          "ok": true,
+          "value": "18.3%",
+          "target": "3%-35% murdum cizgi/goz/kas"
+        },
+        {
+          "id": "outfit_integrity",
+          "ok": true,
+          "value": "100.0%",
+          "target": ">=55% kopuksuz govde/kiyafet"
+        }
+      ]
+    },
+    {
+      "id": "helper",
+      "spec": {
+        "height": 1.72,
+        "seed": 28,
+        "robe": "#355c63",
+        "sash": "#d49d46",
+        "hat": "cap",
+        "hatColor": "#a82936",
+        "beard": "mustache",
+        "beardColor": "#3f3548",
+        "headW": 276,
+        "headH": 258,
+        "id": "helper",
+        "archetype": "ottoman_young",
+        "collar": "kaftan"
+      },
+      "passed": true,
+      "checks": [
+        {
+          "id": "no_edge_clipping",
+          "ok": true,
+          "value": 0,
+          "target": "0 kesik kenar pikseli"
+        },
+        {
+          "id": "white_head",
+          "ok": true,
+          "value": "78.4%",
+          "target": ">=45% beyaz kafa"
+        },
+        {
+          "id": "plum_ink_features",
+          "ok": true,
+          "value": "19.6%",
+          "target": "3%-35% murdum cizgi/goz/kas"
+        },
+        {
+          "id": "outfit_integrity",
+          "ok": true,
+          "value": "99.9%",
+          "target": ">=55% kopuksuz govde/kiyafet"
+        }
+      ]
+    }
+  ]
+}
