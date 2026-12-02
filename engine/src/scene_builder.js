@@ -492,6 +492,9 @@ export function createDynamicStory(config) {
       cp.kick(tObj, 0.8);
       cp.kick(tSecret, 1.0);
       cp.kick(tFinale, 0.9);
+      cp.punch(tObj, 5.0, 0.35);
+      cp.punch(tSecret, 6.0, 0.4);
+      cp.punch(tFinale, 4.5, 0.35);
 
       return {
         sets: { setMain, setDay, setMech },
