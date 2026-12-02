@@ -87,6 +87,9 @@ function addCue(buf, cue) {
     } else if (type === 'shimmer' || type === 'lamps') {
       const env = Math.sin(Math.PI * u);
       s = (Math.sin(2 * Math.PI * 880 * t) + 0.5 * Math.sin(2 * Math.PI * 1320 * t)) * env * 0.16;
+    } else if (type === 'pop') {
+      const env = Math.exp(-t * 48);
+      s = Math.sin(2 * Math.PI * (760 + u * 320) * t) * env * 0.16;
     } else {
       const env = Math.sin(Math.PI * u);
       s = noise * env * 0.18;
@@ -132,6 +135,9 @@ export function mixAudio(storyDir) {
   }
 
   for (const c of cuesData.cues || []) addCue(sfx, c);
+  // Kanca karti (0.05s) ve kesit diyagrami (16.5s) acilisinda hafif dokunsal pop sesi
+  addCue(sfx, { t: 0.05, type: 'pop', dur: 0.12 });
+  if (dur > 18) addCue(sfx, { t: 16.5, type: 'pop', dur: 0.12 });
 
   // Plot-twist oncesi 0.8 sn sessizlik dramasi (muzik tamamen kesilir -> merak vakumu)
   const dropCue = (cuesData.cues || []).find((c) => c.type === 'boom');
