@@ -94,5 +94,53 @@
     "lead_id": "hipparchus",
     "lead_archetype": "roman_general",
     "side_archetype": "renaissance_genius"
+  },
+  {
+    "slug": "ulug-bey-rasathanesi",
+    "title": "Uluğ Bey Teleskop Olmadan Bir Yılı Saniyesine Kadar Nasıl Hesapladı?",
+    "angle": "1420'de Semerkant'ta yerin altına oyulan 40 metrelik mermer sekstant",
+    "theme": "science",
+    "env_type": "astronomy_tower",
+    "narrative_style": "engineering_marvel",
+    "hero_prop": "astronomy_astrolabe",
+    "lead_id": "ulug_bey",
+    "lead_archetype": "ottoman_young",
+    "side_archetype": "renaissance_genius"
+  },
+  {
+    "slug": "nikola-tesla-bobini",
+    "title": "Nikola Tesla Kablo Olmadan Ampulleri Havadan Nasıl Yaktı?",
+    "angle": "Colorado Springs laboratuvarında toprağa saplanan ampulleri yakan rezonans bobini",
+    "theme": "modern",
+    "env_type": "modern_lab",
+    "narrative_style": "dramatic_story",
+    "hero_prop": "lab_experiment",
+    "lead_id": "tesla",
+    "lead_archetype": "modern_scientist",
+    "side_archetype": "modern_officer"
+  },
+  {
+    "slug": "orta-cag-kale-merdiveni",
+    "title": "Ortaçağ Kalelerinde Merdivenler Neden Hep Saat Yönünde Döner?",
+    "angle": "Saldırganın kılıç kolunu duvara sıkıştıran savunma mimarisi hilesi",
+    "theme": "ancient",
+    "env_type": "medieval_castle",
+    "narrative_style": "myth_buster",
+    "hero_prop": "science_mechanism",
+    "lead_id": "commander",
+    "lead_archetype": "knight_commander",
+    "side_archetype": "medieval_king"
+  },
+  {
+    "slug": "col-buzdolabi-yakhchal",
+    "title": "İran Çölünde 2 Bin Yıl Önce Elektrik Olmadan Nasıl Buz Yapıldı?",
+    "angle": "Gece radyatif soğutma ve konik kerpiç kubbeyle yaz ortasında buz saklayan Yakhchal",
+    "theme": "ottoman",
+    "env_type": "desert_caravan",
+    "narrative_style": "detective_mystery",
+    "hero_prop": "dome_acoustic_jars",
+    "lead_id": "architect",
+    "lead_archetype": "ottoman_elder",
+    "side_archetype": "mongol_khan"
   }
 ]
