@@ -192,12 +192,21 @@ export function createDynamicStory(config) {
   const {
     name,
     theme = 'ottoman',
+    envType = null, // 'harbor_outdoor' | 'ship_cabin' | 'ancient_workshop' | 'ottoman_dome'
+    camStyle = 'orbital_reveal', // 'orbital_reveal' | 'low_hero_climb' | 'closeup_pullback'
     heroProp = 'dome_acoustic_jars',
     leadId = 'lead',
     leadArchetype = 'ottoman_elder',
     sideArchetype = 'ottoman_young',
     anchors = {}
   } = config;
+
+  const env = envType || (
+    heroProp === 'roman_harbor_sea' || heroProp === 'mansion_tree_rails' ? 'harbor_outdoor'
+    : heroProp === 'captain_map_table' ? 'ship_cabin'
+    : theme === 'ancient' ? 'ancient_workshop'
+    : 'ottoman_dome'
+  );
 
   const PALETTES = {
     ottoman: { wall: '#5d628c', stone: '#525678', dayWall: '#6d79a6', accent: '#b8323a' },
@@ -236,49 +245,125 @@ export function createDynamicStory(config) {
       const tDome = D(domeTex(), { rep: [1, 1] });
       const textures = { tWall, tStone, tWood, tCarpet, tCini, tFriz, tDome };
 
-      // SET 1 (x = 0): ANA SAHNE (konuya ozgu 3B hero prop + donem mimarisi)
+      // SET 1 (x = 0): KONUYA OZEL 4 TAMAMEN FARKLI 3B DUNYA MIMARISI
       const setMain = new THREE.Group();
       scene.add(setMain);
       setMain.add(new THREE.HemisphereLight('#8892ee', '#4f427c', 1.45));
       const moon = keySpot('#a3b8ff', 2.8, [-6, 10, 9], [0, 2, -2], 0.55);
       setMain.add(moon, moon.target);
 
-      const floor1 = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), painted(theme === 'ottoman' ? tCarpet : tStone));
-      floor1.rotation.x = -Math.PI / 2;
-      floor1.receiveShadow = true;
-      setMain.add(floor1);
+      const lamp1 = kandil({ chain: 1.9, s: 1.05, light: 7.5, range: 11, decay: 1.6, halo: 0.68 });
 
-      const backWall1 = holedWall(20, 12, [-1.5, 2.2, 1.5, 5.6], painted(tWall), { tileW: 3, tileH: 3 });
-      backWall1.position.set(0, 0, -5);
-      setMain.add(backWall1);
-
-      for (const s of [-1, 1]) {
-        const sw = new THREE.Mesh(new THREE.PlaneGeometry(20, 12), painted(tWall));
-        sw.position.set(s * 8.5, 6, 4);
-        sw.rotation.y = -s * Math.PI / 2;
-        setMain.add(sw);
-      }
-
-      const vista1 = new THREE.Mesh(new THREE.PlaneGeometry(7, 5), vistaMat(nightCityTex(), { gain: 1.05 }));
-      vista1.position.set(0, 3.8, -6.2);
-      setMain.add(vista1);
-
-      const friz1 = new THREE.Mesh(new THREE.PlaneGeometry(19.6, 0.95), painted(tFriz));
-      friz1.position.set(0, 1.5, -4.94);
-      setMain.add(friz1);
-      if (theme === 'ottoman') {
+      if (env === 'harbor_outdoor') {
+        // ACIK HAVA: Gece gokyuzu, ufuk, tas rihtim/bahce, antik sutunlar ve fener diregi (kapali oda YOK!)
+        const sky = new THREE.Mesh(new THREE.PlaneGeometry(34, 18), vistaMat(nightCityTex(), { gain: 1.15 }));
+        sky.position.set(0, 6.5, -8.5);
+        setMain.add(sky);
+        for (const s of [-1, 1]) {
+          const sSky = new THREE.Mesh(new THREE.PlaneGeometry(24, 18), vistaMat(nightCityTex(), { gain: 1.0 }));
+          sSky.position.set(s * 11, 6.5, 1);
+          sSky.rotation.y = -s * Math.PI / 2;
+          setMain.add(sSky);
+        }
+        const ground = new THREE.Mesh(
+          new THREE.PlaneGeometry(26, 26),
+          heroProp === 'mansion_tree_rails'
+            ? new THREE.MeshLambertMaterial({ color: '#335946' })
+            : painted(tStone)
+        );
+        ground.rotation.x = -Math.PI / 2;
+        ground.receiveShadow = true;
+        setMain.add(ground);
+        // Sutun dizisi veya bahce parmakligi
+        for (let i = -3; i <= 3; i++) {
+          if (i === 0) continue;
+          const col = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 4.6, 12), painted(tStone));
+          col.position.set(i * 2.4, 2.3, -4.8);
+          setMain.add(col);
+        }
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 4.2, 8), new THREE.MeshLambertMaterial({ color: '#42475e' }));
+        post.position.set(1.9, 2.1, 0.3);
+        setMain.add(post);
+        lamp1.group.position.set(1.9, 4.4, 0.3);
+        setMain.add(lamp1.group);
+      } else if (env === 'ship_cabin') {
+        // GEMI KAPTAN KAMARASI: Ahsap govde, kaburgalar, yuvarlak pirinc lombozlar, okyanus manzarasi
+        const deck = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), painted(tWood));
+        deck.rotation.x = -Math.PI / 2;
+        setMain.add(deck);
+        const stern = new THREE.Mesh(new THREE.PlaneGeometry(18, 9), painted(tWood));
+        stern.position.set(0, 4.5, -4.2);
+        setMain.add(stern);
+        for (const s of [-1, 1]) {
+          const sw = new THREE.Mesh(new THREE.PlaneGeometry(18, 9), painted(tWood));
+          sw.position.set(s * 6.5, 4.5, 2.5);
+          sw.rotation.y = -s * Math.PI / 2;
+          setMain.add(sw);
+        }
+        // 3 yuvarlak pirinc lomboz pencere + gece okyanusu
+        for (const px of [-2.4, 0, 2.4]) {
+          const glass = new THREE.Mesh(new THREE.CircleGeometry(0.68, 20), vistaMat(nightCityTex(), { gain: 1.1 }));
+          glass.position.set(px, 3.1, -4.12);
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.08, 10, 24), new THREE.MeshLambertMaterial({ color: '#c89b4b' }));
+          ring.position.set(px, 3.1, -4.08);
+          setMain.add(glass, ring);
+        }
+        lamp1.group.position.set(1.2, 4.2, 0.2);
+        setMain.add(lamp1.group);
+      } else if (env === 'ancient_workshop') {
+        // ANTIK TAS ATOLYE / GOZLEMEVI: Tas sutunlu dairesel avlu + calisma tezgahlari
+        const floorA = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), painted(tStone));
+        floorA.rotation.x = -Math.PI / 2;
+        setMain.add(floorA);
+        const skyA = new THREE.Mesh(new THREE.PlaneGeometry(30, 16), vistaMat(nightCityTex(), { gain: 1.1 }));
+        skyA.position.set(0, 6.2, -7.2);
+        setMain.add(skyA);
+        for (let i = -3; i <= 3; i++) {
+          const col = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 5.4, 14), painted(tWall));
+          col.position.set(i * 2.3, 2.7, -4.5);
+          setMain.add(col);
+        }
+        const beamTop = new THREE.Mesh(new THREE.BoxGeometry(16, 0.7, 1.0), painted(tStone));
+        beamTop.position.set(0, 5.6, -4.5);
+        setMain.add(beamTop);
+        for (const s of [-1, 1]) {
+          const sw = new THREE.Mesh(new THREE.PlaneGeometry(18, 10), painted(tWall));
+          sw.position.set(s * 7.8, 5, 2.5);
+          sw.rotation.y = -s * Math.PI / 2;
+          setMain.add(sw);
+        }
+        lamp1.group.position.set(1.5, 4.3, 0.2);
+        setMain.add(lamp1.group);
+      } else {
+        // OSMANLI KUBBELI SALON: Kemer, cini, friz, hali
+        const floor1 = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), painted(tCarpet));
+        floor1.rotation.x = -Math.PI / 2;
+        floor1.receiveShadow = true;
+        setMain.add(floor1);
+        const backWall1 = holedWall(20, 12, [-1.5, 2.2, 1.5, 5.6], painted(tWall), { tileW: 3, tileH: 3 });
+        backWall1.position.set(0, 0, -5);
+        setMain.add(backWall1);
+        for (const s of [-1, 1]) {
+          const sw = new THREE.Mesh(new THREE.PlaneGeometry(20, 12), painted(tWall));
+          sw.position.set(s * 8.5, 6, 4);
+          sw.rotation.y = -s * Math.PI / 2;
+          setMain.add(sw);
+        }
+        const vista1 = new THREE.Mesh(new THREE.PlaneGeometry(7, 5), vistaMat(nightCityTex(), { gain: 1.05 }));
+        vista1.position.set(0, 3.8, -6.2);
+        setMain.add(vista1);
+        const friz1 = new THREE.Mesh(new THREE.PlaneGeometry(19.6, 0.95), painted(tFriz));
+        friz1.position.set(0, 1.5, -4.94);
+        setMain.add(friz1);
         const cini1 = new THREE.Mesh(new THREE.PlaneGeometry(19.6, 0.92), painted(tCini));
         cini1.position.set(0, 0.46, -4.94);
         setMain.add(cini1);
+        const arch1 = voussoirArch({ span: 12, rise: 3.6, stones: 19, colorA: pal.accent });
+        arch1.position.set(0, 5.6, -4.6);
+        setMain.add(arch1);
+        lamp1.group.position.set(1.35, 4.3, 0.2);
+        setMain.add(lamp1.group);
       }
-
-      const arch1 = voussoirArch({ span: 12, rise: 3.6, stones: 19, colorA: pal.accent });
-      arch1.position.set(0, 5.6, -4.6);
-      setMain.add(arch1);
-
-      const lamp1 = kandil({ chain: 1.9, s: 1.05, light: 7.5, range: 11, decay: 1.6, halo: 0.7 });
-      lamp1.group.position.set(1.35, 4.3, 0.2);
-      setMain.add(lamp1.group);
 
       const hero1 = buildHeroProp(THREE, heroProp, setMain, textures);
       hero1.group.position.set(0.6, 0, -0.4);
