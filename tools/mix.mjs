@@ -90,6 +90,15 @@ function addCue(buf, cue) {
     } else if (type === 'pop') {
       const env = Math.exp(-t * 48);
       s = Math.sin(2 * Math.PI * (760 + u * 320) * t) * env * 0.16;
+    } else if (type === 'water') {
+      const env = Math.sin(Math.PI * u);
+      s = (noise * 0.22 * (0.6 + 0.4 * Math.sin(2 * Math.PI * 3.5 * t))) * env * 0.45;
+    } else if (type === 'gear') {
+      const tick = (Math.floor(t * 14) % 2 === 0) ? Math.exp(-((t * 14) % 1) * 28) : 0;
+      s = Math.sin(2 * Math.PI * 1180 * t) * tick * 0.22;
+    } else if (type === 'paper') {
+      const env = Math.sin(Math.PI * u);
+      s = noise * env * 0.22 * (0.5 + 0.5 * Math.sin(2 * Math.PI * 18 * t));
     } else {
       const env = Math.sin(Math.PI * u);
       s = noise * env * 0.18;
@@ -138,6 +147,10 @@ export function mixAudio(storyDir) {
   // Kanca karti (0.05s) ve kesit diyagrami (16.5s) acilisinda hafif dokunsal pop sesi
   addCue(sfx, { t: 0.05, type: 'pop', dur: 0.12 });
   if (dur > 18) addCue(sfx, { t: 16.5, type: 'pop', dur: 0.12 });
+  // Konuya ozel mikro-foley (su / disli / harita hisirtisi)
+  if (/roman_harbor_sea|science_mechanism/.test(storySrc)) addCue(sfx, { t: 2.0, type: 'water', dur: 2.2 });
+  if (/antikythera_gears|astronomy_astrolabe/.test(storySrc)) addCue(sfx, { t: 2.0, type: 'gear', dur: 2.0 });
+  if (/captain_map_table/.test(storySrc)) addCue(sfx, { t: 2.0, type: 'paper', dur: 1.4 });
 
   // Plot-twist oncesi 0.8 sn sessizlik dramasi (muzik tamamen kesilir -> merak vakumu)
   const dropCue = (cuesData.cues || []).find((c) => c.type === 'boom');
