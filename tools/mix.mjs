@@ -109,13 +109,25 @@ export function mixAudio(storyDir) {
   const music = new Float32Array(n);
   const sfx = new Float32Array(n);
 
-  // D uzeri Hicaz motif: D4 Eb4 F#4 Eb4 D4 C4 Bb3 A3, 100 bpm (bass/dum/pad yok, yalnizca hafif ud)
-  const motif = [293.66, 311.13, 369.99, 311.13, 293.66, 261.63, 233.08, 220.0];
-  const beat = 60 / 100;
+  // Hikayenin donemine gore 4 farkli muzik makami/temposu (her video ayni muzigi calmaz!)
+  const metaPath = path.join(storyDir, 'metadata.json');
+  const storyJsPath = path.join(storyDir, 'story.js');
+  const storySrc = fs.existsSync(storyJsPath) ? fs.readFileSync(storyJsPath, 'utf8') : '';
+  const themeMatch = storySrc.match(/theme["']?\s*:\s*["'](\w+)["']/);
+  const theme = themeMatch ? themeMatch[1] : 'ottoman';
+
+  const SCALES = {
+    ottoman: { bpm: 100, notes: [293.66, 311.13, 369.99, 311.13, 293.66, 261.63, 233.08, 220.0] }, // D Hicaz
+    ancient: { bpm: 92,  notes: [329.63, 349.23, 415.30, 440.00, 392.00, 349.23, 329.63, 293.66] }, // E Phrygian antik lir
+    science: { bpm: 112, notes: [261.63, 293.66, 311.13, 349.23, 392.00, 440.00, 392.00, 311.13] }, // C Dorian merakli
+    modern:  { bpm: 106, notes: [220.00, 261.63, 329.63, 293.66, 246.94, 293.66, 329.63, 392.00] }  // A Minor sinematik
+  };
+  const sc = SCALES[theme] || SCALES.ottoman;
+  const beat = 60 / sc.bpm;
   let step = 0;
   for (let t = 0; t < dur - 0.2; t += beat * 0.5) {
-    const freq = motif[step % motif.length];
-    pluck(music, t, freq, beat * 0.85, 0.16);
+    const freq = sc.notes[step % sc.notes.length];
+    pluck(music, t, freq, beat * 0.85, 0.15);
     step++;
   }
 
