@@ -15,8 +15,9 @@ export async function applyAutoFixes(storyDir, report) {
   const hints = new Set((report.failed || []).map((f) => f.fixHint).filter(Boolean));
 
   if (hints.has('boost_contrast')) {
-    ov.contrastAdd = Number(((ov.contrastAdd || 0) + 0.1).toFixed(3));
-    actions.push(`Kontrast artirildi (contrastAdd=${ov.contrastAdd})`);
+    ov.gainMul = Number(((ov.gainMul || 1) * 1.14).toFixed(3));
+    ov.contrastAdd = Number(((ov.contrastAdd || 0) + 0.04).toFixed(3));
+    actions.push(`Aydinlik uc ve kontrast artirildi (gainMul=${ov.gainMul}, contrastAdd=${ov.contrastAdd})`);
   }
 
   if (hints.has('raise_purple_lift')) {
