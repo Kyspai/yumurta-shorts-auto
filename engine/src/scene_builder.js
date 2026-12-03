@@ -279,14 +279,13 @@ export function createDynamicStory(config) {
       const tDome = D(domeTex(), { rep: [1, 1] });
       const textures = { tWall, tStone, tWood, tCarpet, tCini, tFriz, tDome };
 
-      // SET 1 (x = 0): KONUYA OZEL 4 TAMAMEN FARKLI 3B DUNYA MIMARISI
+      // SET 1 (x = 0): KONUYA OZEL 8 TAMAMEN FARKLI 3B DUNYA MIMARISI
       const setMain = new THREE.Group();
       scene.add(setMain);
-      setMain.add(new THREE.HemisphereLight('#8892ee', '#4f427c', 1.45));
-      const moon = keySpot('#a3b8ff', 2.8, [-6, 10, 9], [0, 2, -2], 0.55);
+      setMain.add(new THREE.HemisphereLight('#8892ee', '#4f427c', 1.05));
+      const moon = keySpot('#b8ccff', 3.8, [-6, 10, 9], [0, 2, -2], 0.58);
       setMain.add(moon, moon.target);
 
-      // Bakın, bu sahnede mekanik detaylar eksiksiz kurulur.
       const lamp1 = kandil({ chain: 1.9, s: 1.05, light: 7.5, range: 11, decay: 1.6, halo: 0.68 });
 
       if (env === 'harbor_outdoor') {
@@ -317,10 +316,14 @@ export function createDynamicStory(config) {
           setMain.add(col);
         }
         const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 4.2, 8), new THREE.MeshLambertMaterial({ color: '#42475e' }));
-        post.position.set(1.9, 2.1, 0.3);
+        post.position.set(1.75, 2.1, 0.3);
         setMain.add(post);
-        lamp1.group.position.set(1.9, 4.4, 0.3);
+        lamp1.group.position.set(1.75, 4.4, 0.3);
         setMain.add(lamp1.group);
+        // Ikinci sicak rihtim feneri (acik havada sicak-soguk kontrastini guclendirir)
+        const lampHarbor2 = kandil({ chain: 1.2, s: 0.95, light: 6.5, range: 10, decay: 1.5, halo: 0.65 });
+        lampHarbor2.group.position.set(-2.1, 3.6, -1.2);
+        setMain.add(lampHarbor2.group);
       } else if (env === 'ship_cabin') {
         // GEMI KAPTAN KAMARASI: Ahsap govde, kaburgalar, yuvarlak pirinc lombozlar, okyanus manzarasi
         const deck = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), painted(tWood));
