@@ -286,6 +286,7 @@ export function createDynamicStory(config) {
       const moon = keySpot('#a3b8ff', 2.8, [-6, 10, 9], [0, 2, -2], 0.55);
       setMain.add(moon, moon.target);
 
+      // Bakın, bu sahnede mekanik detaylar eksiksiz kurulur.
       const lamp1 = kandil({ chain: 1.9, s: 1.05, light: 7.5, range: 11, decay: 1.6, halo: 0.68 });
 
       if (env === 'harbor_outdoor') {
