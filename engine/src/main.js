@@ -96,6 +96,10 @@ function renderSub(t) {
   if (qaOverride.satMul) look.sat = (look.sat ?? 1.12) * qaOverride.satMul;
   if (qaOverride.bloomMul) look.bloom = (look.bloom ?? 0.9) * qaOverride.bloomMul;
   if (qaOverride.contrastAdd) look.contrast = (look.contrast ?? 1.06) + qaOverride.contrastAdd;
+  if (qaOverride.gainMul) {
+    const gn = look.gain ?? [1, 1, 1];
+    look.gain = [gn[0] * qaOverride.gainMul, gn[1] * qaOverride.gainMul, gn[2] * qaOverride.gainMul];
+  }
   if (qaOverride.liftAdd) {
     const l = look.lift ?? [0.055, 0.045, 0.09];
     look.lift = [l[0] + qaOverride.liftAdd[0], l[1] + qaOverride.liftAdd[1], l[2] + qaOverride.liftAdd[2]];
