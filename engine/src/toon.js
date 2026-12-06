@@ -239,6 +239,9 @@ export class Toon {
       lean: 0,
       bob: 0,
       tilt: 0,
+      walkPhase: 0,
+      squash: 1,
+      hop: 0,
       armL: [-18, 65],
       armR: [18, 65],
       propL: null,
@@ -260,13 +263,19 @@ export class Toon {
     this._lastKey = key;
     this._lastParams = params;
 
+    const sq = Math.max(0.82, Math.min(1.22, params.squash || 1));
+    const sx = 1 / Math.sqrt(sq);
+    const hopY = -(params.hop || 0) * 58;
+    const walkBob = params.walkPhase ? -Math.abs(Math.sin(params.walkPhase)) * 14 : 0;
+
     const g = this.ctx;
     g.clearRect(0, 0, CW, CH);
     g.save();
-    g.translate(CW / 2, SOLE);
+    g.translate(CW / 2, SOLE + hopY);
     if (params.flip) g.scale(-1, 1);
+    g.scale(sx, sq);
     g.rotate((params.lean * Math.PI) / 180);
-    g.translate(-CW / 2, -SOLE + params.bob);
+    g.translate(-CW / 2, -SOLE + params.bob + walkBob);
 
     const cx = CW / 2;
     const headW = this.spec.headW * this.var.r;
@@ -277,15 +286,19 @@ export class Toon {
     const bodyH = SOLE - bodyTop - 64;
     const lit = params.lit >= 0 ? 1 : -1;
 
-    // Bacaklar
+    // Bacaklar (walkPhase ile gercek yurume adimi destekli)
     g.strokeStyle = PLUM;
     g.lineWidth = LIMB * RES;
     g.lineCap = 'round';
     for (const s of [-1, 1]) {
+      const stride = params.walkPhase ? Math.sin(params.walkPhase + (s > 0 ? Math.PI : 0)) : 0;
+      const lift = params.walkPhase ? Math.max(0, Math.cos(params.walkPhase + (s > 0 ? Math.PI : 0))) * 16 : 0;
+      const footX = cx + s * bodyW * 0.27 + stride * 28;
+      const footY = SOLE - 8 - lift;
       g.beginPath();
       g.moveTo(cx + s * bodyW * 0.24, bodyTop + bodyH - 8);
-      g.lineTo(cx + s * bodyW * 0.27, SOLE - 8);
-      g.lineTo(cx + s * (bodyW * 0.27 + 22), SOLE - 4);
+      g.lineTo(footX, footY);
+      g.lineTo(footX + s * 22, footY + 4);
       g.stroke();
     }
 
@@ -398,6 +411,90 @@ export class Toon {
         g.ellipse(0, 0, 22, 28, 0, 0, Math.PI * 2);
         g.fill();
         g.stroke();
+        g.restore();
+      } else if (prop === 'lantern') {
+        g.save();
+        g.translate(hx, hy + 24);
+        g.strokeStyle = PLUM;
+        g.lineWidth = OUT * 0.65;
+        g.fillStyle = '#ffd166';
+        g.beginPath();
+        g.roundRect(-18, -20, 36, 46, 8);
+        g.fill();
+        g.stroke();
+        g.fillStyle = '#4a3d52';
+        g.fillRect(-22, -28, 44, 10);
+        g.strokeRect(-22, -28, 44, 10);
+        g.restore();
+      } else if (prop === 'magnifier') {
+        g.save();
+        g.translate(hx + side * 12, hy - 22);
+        g.rotate(side * 0.35);
+        g.strokeStyle = PLUM;
+        g.lineWidth = OUT * 0.75;
+        g.beginPath();
+        g.moveTo(0, 18);
+        g.lineTo(0, 52);
+        g.stroke();
+        g.fillStyle = 'rgba(166, 222, 255, 0.72)';
+        g.beginPath();
+        g.arc(0, 0, 22, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+        g.restore();
+      } else if (prop === 'flask') {
+        g.save();
+        g.translate(hx, hy - 18);
+        g.strokeStyle = PLUM;
+        g.lineWidth = OUT * 0.65;
+        g.fillStyle = '#6fe3c1';
+        g.beginPath();
+        g.moveTo(-10, -28);
+        g.lineTo(10, -28);
+        g.lineTo(24, 18);
+        g.lineTo(-24, 18);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        g.restore();
+      } else if (prop === 'compass') {
+        g.save();
+        g.translate(hx, hy - 14);
+        g.strokeStyle = PLUM;
+        g.lineWidth = OUT * 0.65;
+        g.fillStyle = '#e5be62';
+        g.beginPath();
+        g.arc(0, 0, 24, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+        g.fillStyle = '#c83e3b';
+        g.beginPath();
+        g.moveTo(0, -16);
+        g.lineTo(6, 0);
+        g.lineTo(0, 16);
+        g.lineTo(-6, 0);
+        g.closePath();
+        g.fill();
+        g.restore();
+      } else if (prop === 'sword') {
+        g.save();
+        g.translate(hx, hy - 10);
+        g.rotate(side * 0.32);
+        g.strokeStyle = PLUM;
+        g.lineWidth = OUT * 0.6;
+        g.fillStyle = '#d4dde8';
+        g.beginPath();
+        g.moveTo(-7, 0);
+        g.lineTo(7, 0);
+        g.lineTo(3, -86);
+        g.lineTo(0, -98);
+        g.lineTo(-3, -86);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        g.fillStyle = '#d6a442';
+        g.fillRect(-18, -4, 36, 10);
+        g.strokeRect(-18, -4, 36, 10);
         g.restore();
       }
     };
