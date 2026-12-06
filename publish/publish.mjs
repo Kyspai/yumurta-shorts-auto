@@ -22,8 +22,21 @@ export async function publishAll(storyDir) {
     ? JSON.parse(fs.readFileSync(metaPath, 'utf8'))
     : { title: `${slug} #shorts`, hashtags: ['#shorts', '#tarih'] };
 
-  const yt = await uploadYouTubeShort(videoPath, meta);
-  const ig = await uploadInstagramReel(process.env.PUBLIC_VIDEO_URL || null, meta);
+  let yt = { ok: false, skipped: true };
+  try {
+    yt = await uploadYouTubeShort(videoPath, meta);
+  } catch (err) {
+    console.error('[YouTube] Yukleme hatasi (Instagram devam edecek):', err.message);
+    yt = { ok: false, error: err.message };
+  }
+
+  let ig = { ok: false, skipped: true };
+  try {
+    ig = await uploadInstagramReel(process.env.PUBLIC_VIDEO_URL || null, meta);
+  } catch (err) {
+    console.error('[Instagram] Yukleme hatasi:', err.message);
+    ig = { ok: false, error: err.message };
+  }
 
   const log = {
     story: slug,
