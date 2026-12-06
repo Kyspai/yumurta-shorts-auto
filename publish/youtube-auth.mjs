@@ -11,21 +11,37 @@ if (!YOUTUBE_CLIENT_ID || !YOUTUBE_CLIENT_SECRET) {
   process.exit(1);
 }
 
+const TARGET_CHANNEL_ID = 'UC-Y2h86MT83Mhy2nVR6WE5Q'; // Sır Kafa
 const REDIRECT = 'http://127.0.0.1:42813/oauth2callback';
 const oauth2 = new google.auth.OAuth2(YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, REDIRECT);
 const authUrl = oauth2.generateAuthUrl({
   access_type: 'offline',
-  prompt: 'consent',
-  scope: ['https://www.googleapis.com/auth/youtube.upload']
+  prompt: 'select_account consent',
+  scope: [
+    'https://www.googleapis.com/auth/youtube.upload',
+    'https://www.googleapis.com/auth/youtube.readonly'
+  ]
 });
 
-console.log('\n1) Tarayicida bu linki acip YouTube kanaliniza izin verin:\n', authUrl, '\n');
+console.log('\n1) Tarayicida bu linki acip SIR KAFA YouTube kanaliniza izin verin:\n', authUrl, '\n');
 
 const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, REDIRECT);
   if (u.pathname !== '/oauth2callback') return;
   const code = u.searchParams.get('code');
   const { tokens } = await oauth2.getToken(code);
+  oauth2.setCredentials(tokens);
+  const yt = google.youtube({ version: 'v3', auth: oauth2 });
+  const chRes = await yt.channels.list({ part: ['snippet'], mine: true });
+  const ch = chRes.data.items?.[0];
+  console.log(`SECILEN KANAL: ${ch?.snippet?.title || 'Bilinmiyor'} (${ch?.id || '?'}) ${ch?.snippet?.customUrl || ''}`);
+
+  if (ch?.id !== TARGET_CHANNEL_ID) {
+    res.writeHead(400, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(`<h2>YANLIS KANAL SECILDI: ${ch?.snippet?.title || 'Bilinmiyor'} (${ch?.id || '?'})</h2><p>Lutfen <b>Sır Kafa</b> kanalini secip tekrar deneyin.</p><p><a href="${authUrl}">Tekrar Dene (Sır Kafa Sec)</a></p>`);
+    return;
+  }
+
   if (tokens.refresh_token) {
     const envPath = path.resolve('.env');
     let envText = fs.existsSync(envPath) ? fs.readFileSync(envPath, 'utf8') : '';
@@ -43,7 +59,7 @@ const server = http.createServer(async (req, res) => {
     } catch {}
   }
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-  res.end('<h2>Basarili! YOUTUBE_REFRESH_TOKEN otomatik olarak .env ve GitHub Secrets a kaydedildi. Bu sekmeyi kapatabilirsiniz.</h2>');
+  res.end(`<h2>Basarili! DOGRU KANAL DOGRULANDI: ${ch.snippet.title} (${ch.id}). YOUTUBE_REFRESH_TOKEN .env ve GitHub Secrets'a kaydedildi.</h2>`);
   console.log('\nYOUTUBE_REFRESH_TOKEN kaydedildi (deger gizli).\n');
   server.close();
 });
