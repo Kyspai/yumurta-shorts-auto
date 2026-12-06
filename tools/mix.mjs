@@ -62,71 +62,44 @@ function drum(buf, startSec, type = 'dum', gain = 0.25) {
 }
 
 function addCue(buf, cue) {
+  // Kulak tirmalayan kamera deklansoru, cizirtili whoosh, tiz rise/pop/bip sesleri TAMAMEN KALDIRILDI.
+  // Yalnizca cok yumusak akustik muzik vurgusu ve hafif, dusuk geciren filtreli ortam dokusu uretilir.
   const t0 = Math.max(0, cue.t || 0);
-  const dur = cue.dur || 0.35;
+  const dur = Math.min(2.4, cue.dur || 0.35);
   const start = Math.floor(t0 * SR);
   const len = Math.floor(dur * SR);
-  const type = cue.type || 'whoosh';
+  const type = cue.type || '';
 
-  let lp = 0;
-  let hp = 0;
-  for (let i = 0; i < len && start + i < buf.length; i++) {
-    const u = i / Math.max(1, len);
-    const t = i / SR;
-    let s = 0;
-    const rawNoise = ((Math.sin(i * 12.9898 + t0 * 78.233) * 43758.5453) % 1) * 2 - 1;
-    // Yumusak bant geciren filtre (kulak tirmalayan ham beyaz gurultuyu engeller)
-    lp = lp * 0.86 + rawNoise * 0.14;
-    hp = hp * 0.97 + lp * 0.03;
-    const noise = (lp - hp) * 2.6;
+  // Kamera/kesme/gecis bip seslerini tamamen sustur
+  if (type === 'whoosh' || type === 'cut' || type === 'lock' || type === 'pop' || type === 'laugh' || type === 'gear') {
+    return;
+  }
 
-    if (type === 'whoosh') {
-      const env = Math.pow(Math.sin(Math.PI * u), 1.4);
-      const tone = Math.sin(2 * Math.PI * (340 - u * 180) * t);
-      s = (noise * 0.55 + tone * 0.25) * env * 0.34;
-    } else if (type === 'rise') {
-      const env = Math.pow(u, 1.8) * (u > 0.94 ? (1 - u) / 0.06 : 1);
-      const f = 220 + u * u * 660;
-      const tone = Math.sin(2 * Math.PI * f * t) + 0.45 * Math.sin(2 * Math.PI * f * 1.5 * t);
-      s = (noise * 0.35 + tone * 0.35) * env * 0.26;
-    } else if (type === 'boom') {
-      const env = Math.exp(-t * 14);
-      s = Math.sin(2 * Math.PI * (220 * Math.exp(-t * 3) + 170) * t) * env * 0.15;
-    } else if (type === 'cut' || type === 'lock') {
-      const env = Math.exp(-t * 36);
-      s = (Math.sin(2 * Math.PI * 520 * t) * 0.6 + noise * 0.4) * env * 0.32;
-    } else if (type === 'shimmer' || type === 'lamps' || type === 'spark') {
+  // Dramatik anlarda (shimmer / finale / spark / rise) sadece yumusak akustik tel tınlaması
+  if (type === 'shimmer' || type === 'lamps' || type === 'spark') {
+    pluck(buf, t0, 440, 0.9, 0.09);
+    pluck(buf, t0 + 0.06, 554.37, 0.9, 0.07);
+    return;
+  }
+  if (type === 'rise' || type === 'boom') {
+    pluck(buf, t0, 293.66, 0.7, 0.08);
+    return;
+  }
+
+  // Cok yumusak ortam dokusu (su/ruzgar/yagmur) - sert yuksek frekans yok
+  if (type === 'water' || type === 'wind' || type === 'rain') {
+    let lp = 0;
+    let lp2 = 0;
+    for (let i = 0; i < len && start + i < buf.length; i++) {
+      const u = i / Math.max(1, len);
+      const t = i / SR;
+      const raw = ((Math.sin(i * 12.9898 + t0 * 78.233) * 43758.5453) % 1) * 2 - 1;
+      lp = lp * 0.965 + raw * 0.035;
+      lp2 = lp2 * 0.965 + lp * 0.035;
       const env = Math.sin(Math.PI * u);
-      s = (Math.sin(2 * Math.PI * 880 * t) + 0.5 * Math.sin(2 * Math.PI * 1320 * t) + 0.25 * Math.sin(2 * Math.PI * 1760 * t)) * env * 0.15;
-    } else if (type === 'pop') {
-      const env = Math.exp(-t * 48);
-      s = Math.sin(2 * Math.PI * (760 + u * 340) * t) * env * 0.16;
-    } else if (type === 'water') {
-      const env = Math.sin(Math.PI * u);
-      s = (noise * 0.35 * (0.6 + 0.4 * Math.sin(2 * Math.PI * 2.8 * t))) * env * 0.42;
-    } else if (type === 'wind') {
-      const env = Math.sin(Math.PI * u);
-      const howl = Math.sin(2 * Math.PI * (260 + 55 * Math.sin(2 * Math.PI * 0.9 * t)) * t);
-      s = (noise * 0.32 + howl * 0.14) * env * 0.32;
-    } else if (type === 'rain') {
-      const env = Math.sin(Math.PI * u);
-      const drop = Math.abs(rawNoise) > 0.96 ? rawNoise * 0.3 : 0;
-      s = (noise * 0.28 + drop) * env * 0.35;
-    } else if (type === 'fire') {
-      const env = Math.sin(Math.PI * u);
-      const crackle = Math.abs(rawNoise) > 0.975 ? rawNoise * 0.55 : 0;
-      s = (noise * 0.18 + crackle) * env * 0.34;
-    } else if (type === 'gear') {
-      const tick = (Math.floor(t * 14) % 2 === 0) ? Math.exp(-((t * 14) % 1) * 28) : 0;
-      s = Math.sin(2 * Math.PI * 1180 * t) * tick * 0.22;
-    } else if (type === 'paper') {
-      const env = Math.sin(Math.PI * u);
-      s = noise * env * 0.26 * (0.5 + 0.5 * Math.sin(2 * Math.PI * 18 * t));
-    } else {
-      const env = Math.sin(Math.PI * u);
-      s = noise * env * 0.16;
+      const mod = 0.75 + 0.25 * Math.sin(2 * Math.PI * 1.6 * t);
+      buf[start + i] += lp2 * env * mod * 0.14;
     }
-    buf[start + i] += s;
   }
 }
 
@@ -167,17 +140,10 @@ export function mixAudio(storyDir) {
   }
 
   for (const c of cuesData.cues || []) addCue(sfx, c);
-  // Kanca karti (0.05s) ve kesit diyagrami (16.5s) acilisinda hafif dokunsal pop sesi
-  addCue(sfx, { t: 0.05, type: 'pop', dur: 0.12 });
-  if (dur > 18) addCue(sfx, { t: 16.5, type: 'pop', dur: 0.12 });
-  // Konuya ve sahneye ozel mikro-foley (su / ruzgar / yagmur / ates / disli / harita)
-  if (/roman_harbor_sea|harbor_outdoor|ship_cabin|science_mechanism/.test(storySrc)) addCue(sfx, { t: 1.8, type: 'water', dur: 2.6 });
-  if (/desert_caravan|astronomy_tower/.test(storySrc)) addCue(sfx, { t: 1.8, type: 'wind', dur: 2.5 });
-  if (/medieval_castle/.test(storySrc)) addCue(sfx, { t: 1.8, type: 'rain', dur: 2.6 });
-  if (/ancient_workshop/.test(storySrc)) addCue(sfx, { t: 1.8, type: 'fire', dur: 2.4 });
-  if (/antikythera_gears|astronomy_astrolabe/.test(storySrc)) addCue(sfx, { t: 2.2, type: 'gear', dur: 2.0 });
-  if (/captain_map_table/.test(storySrc)) addCue(sfx, { t: 2.0, type: 'paper', dur: 1.4 });
-  if (/modern_lab/.test(storySrc)) addCue(sfx, { t: 2.0, type: 'spark', dur: 1.4 });
+  // Hafif ortam dokusu (sadece su/ruzgar/yagmur - kulak tirmalayan bip/tikirtilar yok)
+  if (/roman_harbor_sea|harbor_outdoor|ship_cabin|science_mechanism/.test(storySrc)) addCue(sfx, { t: 1.8, type: 'water', dur: 2.2 });
+  if (/desert_caravan|astronomy_tower/.test(storySrc)) addCue(sfx, { t: 1.8, type: 'wind', dur: 2.2 });
+  if (/medieval_castle/.test(storySrc)) addCue(sfx, { t: 1.8, type: 'rain', dur: 2.2 });
 
   // Plot-twist oncesi 0.8 sn sessizlik dramasi (muzik tamamen kesilir -> merak vakumu)
   const dropCue = (cuesData.cues || []).find((c) => c.type === 'boom');
@@ -193,7 +159,7 @@ export function mixAudio(storyDir) {
     env = env * 0.996 + v * 0.004;
     const silenceDrop = t >= dropStart && t <= dropEnd ? 0.0 : 1.0;
     const duck = (env > 0.025 ? 0.45 : 1.0) * silenceDrop;
-    mixed[i] = voice[i] * 0.98 + music[i] * 0.08 * duck + sfx[i] * 0.14;
+    mixed[i] = voice[i] * 0.98 + music[i] * 0.08 * duck + sfx[i] * 0.06;
   }
 
   const musicWav = path.join(audioDir, 'music.wav');
