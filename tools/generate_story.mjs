@@ -2,6 +2,7 @@ import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
 import { GoogleGenAI } from '@google/genai';
+import { buildHookPromptBlock, cleanAiTells } from './hooks_library.mjs';
 
 function slugify(s) {
   return s
@@ -68,12 +69,13 @@ export async function generateStoryFromTopic(rootDir, topicArg = null) {
   };
   const styleKey = chosen.narrative_style || Object.keys(STYLES)[used.length % 4];
   const styleGuide = STYLES[styleKey] || STYLES.engineering_marvel;
+  const hookBlock = buildHookPromptBlock(used.length);
 
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
   const prompt = `Sen "yumurta-stili" dikey belgesel Short senaristisin.
 Konu: ${chosen.title}
 Aci: ${chosen.angle || ''}
-ANLATIM TARZI (her video farkli tarzda olmali): ${styleGuide}${analyticsHint}
+ANLATIM TARZI (her video farkli tarzda olmali): ${styleGuide}${analyticsHint}${hookBlock}
 
 KATI KURALLAR:
 1. Metin AKICI, DOGAL VE KURALLI TURKCE olsun (Ozne-Nesne-Yuklem). ASLA devrik cumle, ASLA ceviriden bozma yapay ifade kullanma!
@@ -86,6 +88,7 @@ KATI KURALLAR:
 8. Yalnizca asagidaki JSON formatini dondur:
 {
   "script": "...",
+  "hook_candidates": ["<aday 1>", "<aday 2>", "<aday 3>"],
   "facts": ["...", "..."],
   "hook_card": "<kapak ve ilk 2 saniye icin 3-5 kelimelik vurucu baslik>",
   "youtube_title": "... #shorts",
@@ -128,23 +131,24 @@ KATI KURALLAR:
   if (!res) throw lastErr || new Error('Tum Gemini modelleri basarisiz oldu.');
   const data = JSON.parse(res.text);
 
-  // Turkce akicilik & devrik cumle temizligi + kelime sayisi kilidi
+  // Turkce akicilik & devrik cumle + AI-izi temizligi + kelime sayisi kilidi
+  data.script = cleanAiTells(data.script);
   let wc = (data.script || '').trim().split(/\s+/).filter(Boolean).length;
   try {
     const polish = await ai.models.generateContent({
       model: 'gemini-3.8-flash',
       contents: [{
         parts: [{
-          text: `Sen usta bir Turkce belgesel metin editorusun. Asagidaki metindeki TUM devrik cumleleri, anlatim bozukluklarini ve yapay ifadeleri duzelt; dogal, kuralli (Ozne-Nesne-Yuklem), akici ve kulaga cok guzel gelen bir Turkceye cevir. Uzunluk mutlaka 85 ile 98 kelime arasinda olsun. "Bakın," gecisini koru. Sadece duzeltilmis metni duz yazi olarak dondur:\n\n${data.script}`
+          text: `Sen usta bir Turkce belgesel metin editorusun. Asagidaki metindeki TUM devrik cumleleri, anlatim bozukluklarini ve yapay AI ifadelerini (uzun tire, "sadece X degil ayni zamanda Y" klisesi, vaaz tonu) temizle; dogal, kuralli (Ozne-Nesne-Yuklem), akici ve ilk yarim saniyede yakalayan bir Turkceye cevir. Uzunluk mutlaka 85 ile 98 kelime arasinda olsun. "Bakın," gecisini koru. Sadece duzeltilmis metni duz yazi olarak dondur:\n\n${data.script}`
         }]
       }]
     });
-    const cleaned = (polish.text || '').trim().replace(/^["']|["']$/g, '');
+    const cleaned = cleanAiTells((polish.text || '').trim().replace(/^["']|["']$/g, ''));
     const cwc = cleaned.split(/\s+/).filter(Boolean).length;
     if (cwc >= 78 && cwc <= 112) {
       data.script = cleaned;
       wc = cwc;
-      console.log(`[generate_story] Turkce editor gecisi tamamlandi (${wc} kelime).`);
+      console.log(`[generate_story] Turkce editor + AI-izi temizligi tamamlandi (${wc} kelime).`);
     }
   } catch (e) {
     console.warn('[generate_story] Turkce editor gecisi atlandi:', e.message);
