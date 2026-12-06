@@ -216,3 +216,38 @@ export function glow(scene, pos, { color = '#ffc070', size = 0.6, strength = 0.9
   scene.add(sp);
   return sp;
 }
+
+// BetaVersion Toon Studio ilhamli kivilcim / altin parcacik efekti
+export class Sparks {
+  constructor(scene, { origin = [0, 2, 0], count = 48, color = '#ffd86b', spread = 1.6, size = 0.12 } = {}) {
+    this.origin = origin;
+    this.count = count;
+    this.spread = spread;
+    this.pos = new Float32Array(count * 3);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
+    const mat = new THREE.PointsMaterial({
+      color: new THREE.Color(color),
+      size,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+    this.points = new THREE.Points(geo, mat);
+    this.points.layers.set(1);
+    scene.add(this.points);
+  }
+
+  update(t) {
+    for (let i = 0; i < this.count; i++) {
+      const life = ((t * 0.85 + i * 0.137) % 1 + 1) % 1;
+      const ang = i * 2.39996;
+      const r = life * this.spread * (0.4 + ((i * 7) % 10) * 0.08);
+      this.pos[i * 3] = this.origin[0] + Math.cos(ang) * r;
+      this.pos[i * 3 + 1] = this.origin[1] + life * 1.4 - life * life * 1.1;
+      this.pos[i * 3 + 2] = this.origin[2] + Math.sin(ang) * r;
+    }
+    this.points.geometry.attributes.position.needsUpdate = true;
+  }
+}
