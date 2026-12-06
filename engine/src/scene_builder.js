@@ -559,6 +559,60 @@ export function createDynamicStory(config) {
       );
       shadows(setMech);
 
+      // SET 4 (x = 100): TARTISMA / ITIRAZ MEYDANI (Karsit karakterler, kemerli avlu, sicak mesale)
+      const setCrowd = new THREE.Group();
+      setCrowd.position.set(100, 0, 0);
+      scene.add(setCrowd);
+      setCrowd.add(new THREE.HemisphereLight('#c4a488', '#3c2e48', 1.25));
+      const cSpot = keySpot('#ffbe78', 3.2, [104, 8, 6], [100, 1.8, -0.5], 0.62);
+      setCrowd.add(cSpot, cSpot.target);
+      const cFloor = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), painted(tStone));
+      cFloor.rotation.x = -Math.PI / 2;
+      setCrowd.add(cFloor);
+      const cWall = new THREE.Mesh(new THREE.PlaneGeometry(16, 10), painted(D(wallTex(pal.wall || '#5e4c6b'), { rep: [4, 2] })));
+      cWall.position.set(0, 5, -4.2);
+      setCrowd.add(cWall);
+      const cArch = voussoirArch({ span: 6.4, rise: 2.6, stones: 13, colorA: '#b97b54', colorB: '#e8d7be' });
+      cArch.position.set(0, 2.2, -3.6);
+      setCrowd.add(cArch);
+      for (const s of [-1, 1]) {
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 4.8, 12), painted(tStone));
+        col.position.set(s * 2.8, 2.4, -2.2);
+        setCrowd.add(col);
+      }
+      const cLamp = kandil({ chain: 1.0, s: 0.95, light: 5.8, range: 9, decay: 1.6, halo: 0.55 });
+      cLamp.group.position.set(0, 4.1, -0.4);
+      setCrowd.add(cLamp.group);
+      const crowdCritic = new Toon(setCrowd, reg.resolve('critic', sideArchetype, { hat: 'fez', beard: 'mustache' })).setPos(-0.75, 0, -0.35);
+      const crowdWitness = new Toon(setCrowd, reg.resolve('witness', sideArchetype, { hat: 'cap' })).setPos(0.95, 0, -0.55);
+      shadows(setCrowd);
+
+      // SET 5 (x = 400): PANORAMIK GOZLEM TERASI (Genis gece manzarasi + isik huzmesi + anit)
+      const setVista = new THREE.Group();
+      setVista.position.set(400, 0, 0);
+      scene.add(setVista);
+      setVista.add(new THREE.HemisphereLight('#7894d8', '#2a2240', 1.25));
+      const vSpot = keySpot('#ffd394', 3.0, [405, 9, 6], [400, 2.0, -1], 0.65);
+      setVista.add(vSpot, vSpot.target);
+      const vFloor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), painted(tStone));
+      vFloor.rotation.x = -Math.PI / 2;
+      setVista.add(vFloor);
+      const vSky = new THREE.Mesh(new THREE.PlaneGeometry(30, 16), vistaMat(nightCityTex(), { gain: 1.25 }));
+      vSky.position.set(0, 6.2, -7.2);
+      setVista.add(vSky);
+      const vRail = new THREE.Mesh(new THREE.BoxGeometry(10, 0.9, 0.35), painted(tStone));
+      vRail.position.set(0, 0.45, -2.8);
+      setVista.add(vRail);
+      const vLamp = kandil({ chain: 1.1, s: 1.0, light: 5.5, range: 9, decay: 1.6, halo: 0.6 });
+      vLamp.group.position.set(1.6, 4.2, -0.5);
+      setVista.add(vLamp.group);
+      const vistaBeam = beam(setVista, [-2.2, 7.2, -1.8], [0.4, 0.2, -0.6], { r0: 0.35, r1: 2.1, color: '#cfe0ff', strength: 0.24 });
+      const vistaHero = buildHeroProp(THREE, heroProp, setVista, textures);
+      vistaHero.group.position.set(0.6, 0.1, -1.5);
+      vistaHero.group.scale.setScalar(0.88);
+      const vistaLead = new Toon(setVista, reg.resolve(leadId, leadArchetype)).setPos(-1.1, 0, -0.2);
+      shadows(setVista);
+
       // Atmosferik parcaciklar + konuya ozel 3B hava durumu & kivilcim motoru
       const smoke = new Smoke(scene, { color: '#b9adb8', maxPoints: 2400, H: ctx.height, near: 1.5 });
       smoke.add({
@@ -592,14 +646,12 @@ export function createDynamicStory(config) {
       };
       const leadProp = PROP_BY_SCENE[env] || 'scroll';
 
-      // KELIMELERE BAGLI KAMERA YOLU + SEAMLESS LOOP
+      // HER CUMLEYE YENI SAHNE KURALI (ZORUNLU): ctx.words icinden gercek cumle baslangiclarini cikar
       const dur = ctx.words.length ? ctx.words[ctx.words.length - 1].end + 0.15 : 35;
       const pick = (k, def) => {
         const t = anchors[k] ? W(anchors[k]) : 0;
         return t > 0.2 ? t : def;
       };
-      const tWide = pick('wide', 1.4);
-      const tClimb = pick('climb', 3.0);
       const tBakin = pick('bakin', 4.6);
       const tObj = Math.max(tBakin + 2.8, pick('objection', 8.5));
       const tProb = Math.max(tObj + 3.2, pick('problem', 12.5));
@@ -607,55 +659,83 @@ export function createDynamicStory(config) {
       const tAnalogy = Math.max(tSecret + 3.2, pick('analogy', 21.5));
       const tReveal = Math.max(tAnalogy + 4.0, pick('reveal', 26.5));
       const tFinale = Math.max(tReveal + 3.4, pick('finale', dur - 3.6));
-      const tLoop = Math.max(tFinale + 1.3, dur - 0.15);
+      const tLoop = Math.max(tFinale + 1.1, dur - 0.15);
+
+      const sentenceTimes = [0];
+      if (ctx.words && ctx.words.length > 2) {
+        for (let i = 0; i < ctx.words.length - 1; i++) {
+          const rawW = String(ctx.words[i].w || ctx.words[i].word || '').trim();
+          const nextStart = ctx.words[i + 1].start;
+          if (/[.!?…]["”']?$/.test(rawW) && nextStart - sentenceTimes[sentenceTimes.length - 1] >= 1.4 && nextStart < dur - 1.2) {
+            sentenceTimes.push(nextStart);
+          }
+        }
+      }
+      // Yedek guvenlik: eger noktalama azsa her ~3.4 sn'de bir kesin sahne degisimi ekle
+      if (sentenceTimes.length < 7) {
+        sentenceTimes.length = 0;
+        const count = Math.max(8, Math.round(dur / 3.5));
+        for (let i = 0; i < count; i++) sentenceTimes.push((i / count) * (dur - 1.2));
+      }
 
       const START_POS = [-0.2, 1.95, 4.5];
       const START_LOOK = [0.05, 1.55, -0.35];
 
-      const cp = new CamPath(
-        [
-          { t: 0, pos: START_POS, look: START_LOOK, fov: 48, creep: 0.28, drift: 0.06 },
-          { t: tWide + 0.4, move: 'glide', dur: 0.85, pos: [0.5, 2.3, 5.4], look: [0.2, 2.2, -0.6], fov: 56, creep: 0.28, drift: 0.12 },
-          { t: tClimb + 0.35, move: 'glide', dur: 1.0, pos: [1.7, 2.6, 3.6], look: [0.6, 2.0, -0.4], fov: 44, creep: 0.3, drift: 0.1 },
-          { t: tBakin + 0.15, move: 'whip', dur: 0.32, pos: [-0.9, 1.75, 4.3], look: [-0.3, 1.6, -0.2], fov: 50, creep: 0.26, drift: 0.12 },
-          { t: tObj + 0.25, move: 'glide', dur: 1.1, pos: [-2.1, 1.7, 3.2], look: [-2.1, 1.6, -0.4], fov: 45, creep: 0.26, drift: 0.1 },
-          { t: tProb + 0.2, move: 'glide', dur: 1.0, pos: [-0.8, 1.8, 3.7], look: [0.3, 1.7, -0.3], fov: 48, creep: 0.26, drift: 0.1 },
-          { t: tProb + 2.2, move: 'glide', dur: 1.1, pos: [1.5, 2.2, 3.0], look: [0.6, 1.6, -0.4], fov: 42, creep: 0.28, drift: 0.08 },
-          { t: tSecret + 0.15, move: 'whip', dur: 0.32, pos: [300.5, 2.1, 3.8], look: [300.0, 1.8, 0.0], fov: 48, creep: 0.28, drift: 0.1 },
-          { t: tAnalogy, move: 'cut', pos: [200.2, 1.75, 3.5], look: [199.9, 1.45, -0.5], fov: 49, creep: 0.26, drift: 0.1 },
-          { t: tReveal + 0.15, move: 'whip', dur: 0.32, pos: [301.2, 2.4, 4.2], look: [300.0, 1.9, 0.0], fov: 48, creep: 0.28, drift: 0.12 },
-          { t: tFinale + 0.1, move: 'whip', dur: 0.32, pos: [-0.45, 1.72, 2.9], look: [-0.55, 1.62, 0.35], fov: 42, creep: 0.22, drift: 0.05 },
-          { t: tLoop, move: 'glide', dur: 1.15, pos: START_POS, look: START_LOOK, fov: 48, creep: 0.0, drift: 0.0 }
-        ],
-        { fps: 30, creep: 0.27, drift: 0.11 }
-      );
-      cp.kick(tObj, 0.8);
-      cp.kick(tSecret, 1.0);
-      cp.kick(tFinale, 0.9);
-      cp.punch(tObj, 5.0, 0.35);
-      cp.punch(tSecret, 6.0, 0.4);
-      cp.punch(tFinale, 4.5, 0.35);
+      // 5 ayri 3B dunya arasinda her cumlede FARKLI set + FARKLI kadraj (art arda ayni sahne IMKANSIZ)
+      const SHOT_DECK = [
+        { set: 'main',  pos: START_POS,              look: START_LOOK,             fov: 48 }, // 0: Ana dunya genis acilis
+        { set: 'vista', pos: [400.4, 2.25, 4.2],     look: [400.0, 1.7, -1.0],     fov: 50 }, // 1: Panoramik gozlem terasi + isik huzmesi
+        { set: 'crowd', pos: [100.3, 1.78, 3.6],     look: [100.0, 1.55, -0.4],    fov: 46 }, // 2: Itiraz / tartisma avlusu
+        { set: 'mech',  pos: [300.6, 2.05, 3.7],     look: [300.0, 1.75, 0.0],     fov: 46 }, // 3: 3B mekanizma + kivilcimlar
+        { set: 'day',   pos: [200.2, 1.75, 3.5],     look: [199.9, 1.45, -0.5],    fov: 49 }, // 4: Aydinlik gunduz karsilastirma seti
+        { set: 'main',  pos: [1.55, 2.15, 3.1],      look: [0.25, 1.65, -0.35],    fov: 43 }, // 5: Ana dunya dramatik yan yakin plan
+        { set: 'mech',  pos: [301.35, 2.45, 4.1],    look: [300.0, 1.85, 0.0],     fov: 48 }, // 6: 3B mekanizma ust aci + akis seridi
+        { set: 'crowd', pos: [99.1, 1.85, 3.3],      look: [100.2, 1.6, -0.4],     fov: 45 }, // 7: Tartisma avlusu ters aci
+        { set: 'vista', pos: [398.9, 1.85, 3.4],     look: [400.1, 1.65, -0.9],    fov: 45 }, // 8: Teras final acisi
+        { set: 'main',  pos: [-0.45, 1.72, 2.95],    look: [-0.55, 1.62, 0.35],    fov: 42 }  // 9: Ana kahraman zafer yakin plani
+      ];
+
+      const camKeys = [];
+      let prevSet = null;
+      for (let i = 0; i < sentenceTimes.length; i++) {
+        let shot = SHOT_DECK[i % SHOT_DECK.length];
+        if (i === sentenceTimes.length - 1 && prevSet !== 'main') {
+          shot = SHOT_DECK[SHOT_DECK.length - 1];
+        } else if (shot.set === prevSet) {
+          shot = SHOT_DECK[(i + 1) % SHOT_DECK.length];
+        }
+        prevSet = shot.set;
+        camKeys.push({
+          t: sentenceTimes[i],
+          move: i === 0 ? 'glide' : 'cut',
+          pos: shot.pos,
+          look: shot.look,
+          fov: shot.fov,
+          creep: 0.24,
+          drift: 0.08
+        });
+      }
+      // Seamless loop: son 0.55 sn'de yumusakca baslangic acisina don
+      camKeys.push({ t: tLoop, move: 'glide', dur: 0.55, pos: START_POS, look: START_LOOK, fov: 48, creep: 0.0, drift: 0.0 });
+
+      const cp = new CamPath(camKeys, { fps: 30, creep: 0.24, drift: 0.08 });
+      cp.punch(tSecret, 4.0, 0.3);
+      cp.punch(tFinale, 3.5, 0.3);
 
       return {
-        sets: { setMain, setDay, setMech },
-        cast: { [leadId]: lead, critic, witness, helper },
-        dyn: { lamp1, dayLamp, mLamp, hero1, heroMech, armLead, flowRibbon, smoke, weather, sparks, leadProp },
+        sets: { setMain, setCrowd, setDay, setMech, setVista },
+        cast: { [leadId]: lead, critic, witness, helper, crowdCritic, crowdWitness, vistaLead },
+        dyn: { lamp1, cLamp, dayLamp, mLamp, vLamp, hero1, heroMech, vistaHero, vistaBeam, armLead, flowRibbon, smoke, weather, sparks, leadProp },
         cp,
-        times: { tBakin, tObj, tProb, tSecret, tAnalogy, tReveal, tFinale, dur }
+        times: { tBakin, tObj, tProb, tSecret, tAnalogy, tReveal, tFinale, dur, sentenceCount: sentenceTimes.length }
       };
     },
 
     CUES(ctx, st) {
       const { times } = st;
+      // Kulak tirmalayan kamera/whoosh/cut sesleri YOK; sadece sir ve finalde yumusak muzik vurgusu
       return [
-        { t: Math.max(0, times.tBakin - 0.1), type: 'whoosh', dur: 0.35 },
-        { t: Math.max(0, times.tSecret - 0.65), type: 'rise', dur: 0.6 },
-        { t: Math.max(0, times.tSecret - 0.1), type: 'whoosh', dur: 0.35 },
-        { t: Math.max(0, times.tReveal - 0.1), type: 'whoosh', dur: 0.35 },
-        { t: times.tObj, type: 'laugh', dur: 0.45 },
-        { t: times.tProb, type: 'boom', dur: 0.5 },
-        { t: times.tAnalogy, type: 'cut', dur: 0.2 },
-        { t: times.tReveal + 0.15, type: 'pop', dur: 0.14 },
+        { t: Math.max(0, times.tSecret - 0.35), type: 'rise', dur: 0.6 },
         { t: times.tFinale, type: 'shimmer', dur: 0.85 }
       ];
     },
@@ -665,20 +745,25 @@ export function createDynamicStory(config) {
       const { sets, cast, dyn, cp, times } = st;
       const cam = cp.at(t);
       const cx = cam.pos.x;
-      const activeSet = cx < 100 ? 'main' : cx < 250 ? 'day' : 'mech';
+      const activeSet = cx < 50 ? 'main' : cx < 150 ? 'crowd' : cx < 250 ? 'day' : cx < 350 ? 'mech' : 'vista';
 
       sets.setMain.visible = activeSet === 'main';
+      sets.setCrowd.visible = activeSet === 'crowd';
       sets.setDay.visible = activeSet === 'day';
       sets.setMech.visible = activeSet === 'mech';
+      sets.setVista.visible = activeSet === 'vista';
 
       dyn.lamp1.haloK = t < 2.0 ? 0.3 : 0.72;
       dyn.lamp1.flicker(t);
+      dyn.cLamp.flicker(t + 0.4);
       dyn.dayLamp.flicker(t + 0.7);
       dyn.mLamp.flicker(t + 1.9);
+      dyn.vLamp.flicker(t + 2.5);
 
       const mechProg = ramp(t, times.tSecret - 0.5, times.tReveal + 2.5);
       dyn.hero1.update(t, mechProg);
       dyn.heroMech.update(t, mechProg);
+      dyn.vistaHero.update(t, mechProg);
       dyn.flowRibbon.update(t);
       dyn.smoke.update(t);
       dyn.weather.update(t, activeSet === 'main' ? 1.0 : 0.0);
@@ -759,18 +844,62 @@ export function createDynamicStory(config) {
       });
       cast.helper.castFrom(dyn.dayLamp.flameAt());
 
+      cast.crowdCritic.setTint(mainTint);
+      cast.crowdCritic.faceCamera(cam.pos);
+      cast.crowdCritic.draw({
+        expr: laughing ? 'laugh' : 'angry',
+        mouth: activeSet === 'crowd' ? mouthVal : 0,
+        look: 0.35,
+        blink: blinkAt(t, 6, []),
+        armL: [-32, 34],
+        armR: [32, 34],
+        lit: 1,
+        shade: '#d6d1f2'
+      });
+      cast.crowdCritic.castFrom(dyn.cLamp.flameAt());
+
+      cast.crowdWitness.setTint(mainTint);
+      cast.crowdWitness.faceCamera(cam.pos);
+      cast.crowdWitness.draw({
+        expr: 'surprised',
+        look: -0.3,
+        blink: blinkAt(t, 7, []),
+        sweat: true,
+        lit: -1,
+        shade: '#d6d1f2'
+      });
+      cast.crowdWitness.castFrom(dyn.cLamp.flameAt());
+
+      cast.vistaLead.setTint(mainTint);
+      cast.vistaLead.faceCamera(cam.pos);
+      cast.vistaLead.draw({
+        expr: t >= times.tReveal ? 'proud' : 'focused',
+        mouth: activeSet === 'vista' ? mouthVal * 0.75 : 0,
+        look: 0.28,
+        blink: blinkAt(t, 8, []),
+        tilt: Math.sin(t * 2.0) * 2.0,
+        armL: [-22, 56],
+        propL: dyn.leadProp,
+        lit: 1,
+        shade: '#d6d1f2',
+        rim: { color: '#9ec4ff', a: 0.4 }
+      });
+      cast.vistaLead.castFrom(dyn.vLamp.flameAt());
+
       const lookMap = {
-        main: { focus: 3.4, coc: t < 2.2 ? 2.2 : 0, range: 6, sat: 1.24, contrast: 1.16, lift: [0.125, 0.105, 0.19], bloom: 0.9, vignette: 0.2, tint: GRADE.main },
-        day:  { focus: 3.6, coc: 1.6, range: 6, sat: 1.38, contrast: 1.14, lift: [0.11, 0.1, 0.15], bloom: 0.72, vignette: 0.16, tint: GRADE.day },
-        mech: { focus: 3.8, coc: 1.5, range: 6, sat: 1.26, contrast: 1.18, lift: [0.13, 0.11, 0.205], bloom: 0.92, vignette: 0.14, tint: GRADE.mech }
+        main:  { focus: 3.4, coc: t < 2.2 ? 2.2 : 0, range: 6, sat: 1.24, contrast: 1.16, lift: [0.125, 0.105, 0.19], bloom: 0.9, vignette: 0.2, tint: GRADE.main },
+        crowd: { focus: 3.3, coc: 1.4, range: 6, sat: 1.28, contrast: 1.18, lift: [0.135, 0.105, 0.16], bloom: 0.82, vignette: 0.22, tint: [1.06, 0.98, 0.94] },
+        day:   { focus: 3.6, coc: 1.6, range: 6, sat: 1.38, contrast: 1.14, lift: [0.11, 0.1, 0.15], bloom: 0.72, vignette: 0.16, tint: GRADE.day },
+        mech:  { focus: 3.8, coc: 1.5, range: 6, sat: 1.26, contrast: 1.18, lift: [0.13, 0.11, 0.205], bloom: 0.92, vignette: 0.14, tint: GRADE.mech },
+        vista: { focus: 3.8, coc: 1.5, range: 6, sat: 1.22, contrast: 1.18, lift: [0.115, 0.11, 0.21], bloom: 0.88, vignette: 0.18, tint: [0.95, 1.0, 1.08] }
       };
 
       return {
         cam,
         look: {
           ...lookMap[activeSet],
-          blur: cp.moving > 0.15 ? 10 : 0,
-          flash: cp.isCut ? 0.2 : 0
+          blur: 0,
+          flash: 0
         }
       };
     }
