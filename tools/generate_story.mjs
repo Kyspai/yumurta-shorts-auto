@@ -135,15 +135,21 @@ KATI KURALLAR:
   data.script = cleanAiTells(data.script);
   let wc = (data.script || '').trim().split(/\s+/).filter(Boolean).length;
   try {
-    const polish = await ai.models.generateContent({
-      model: 'gemini-3.8-flash',
-      contents: [{
-        parts: [{
-          text: `Sen usta bir Turkce belgesel metin editorusun. Asagidaki metindeki TUM devrik cumleleri, anlatim bozukluklarini ve yapay AI ifadelerini (uzun tire, "sadece X degil ayni zamanda Y" klisesi, vaaz tonu) temizle; dogal, kuralli (Ozne-Nesne-Yuklem), akici ve ilk yarim saniyede yakalayan bir Turkceye cevir. Uzunluk mutlaka 85 ile 98 kelime arasinda olsun. "Bakın," gecisini koru. Sadece duzeltilmis metni duz yazi olarak dondur:\n\n${data.script}`
-        }]
-      }]
-    });
-    const cleaned = cleanAiTells((polish.text || '').trim().replace(/^["']|["']$/g, ''));
+    let polish = null;
+    for (const pm of ['gemini-3.5-flash-lite', 'gemini-3.8-flash']) {
+      try {
+        polish = await ai.models.generateContent({
+          model: pm,
+          contents: [{
+            parts: [{
+              text: `Sen usta bir Turkce belgesel metin editorusun. Asagidaki metindeki TUM devrik cumleleri, anlatim bozukluklarini ve yapay AI ifadelerini (uzun tire, "sadece X degil ayni zamanda Y" klisesi, vaaz tonu) temizle; dogal, kuralli (Ozne-Nesne-Yuklem), akici ve ilk yarim saniyede yakalayan bir Turkceye cevir. Uzunluk mutlaka 85 ile 98 kelime arasinda olsun. "Bakın," gecisini koru. Sadece duzeltilmis metni duz yazi olarak dondur:\n\n${data.script}`
+            }]
+          }]
+        });
+        break;
+      } catch {}
+    }
+    const cleaned = cleanAiTells((polish?.text || '').trim().replace(/^["']|["']$/g, ''));
     const cwc = cleaned.split(/\s+/).filter(Boolean).length;
     if (cwc >= 78 && cwc <= 112) {
       data.script = cleaned;
