@@ -1,0 +1,11 @@
+{
+  "satMul": 1,
+  "bloomMul": 1,
+  "contrastAdd": 0.04,
+  "liftAdd": [
+    0.025,
+    0.018,
+    0.042
+  ],
+  "gainMul": 1.14
+}

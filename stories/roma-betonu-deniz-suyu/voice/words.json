@@ -1,0 +1,502 @@
+[
+  {
+    "word": "İki",
+    "start": 0,
+    "end": 0.261
+  },
+  {
+    "word": "bin",
+    "start": 0.281,
+    "end": 0.422
+  },
+  {
+    "word": "yıl",
+    "start": 0.442,
+    "end": 0.583
+  },
+  {
+    "word": "önce",
+    "start": 0.603,
+    "end": 0.864
+  },
+  {
+    "word": "İtalya",
+    "start": 0.884,
+    "end": 1.264
+  },
+  {
+    "word": "kıyısında",
+    "start": 1.284,
+    "end": 1.784
+  },
+  {
+    "word": "azgın",
+    "start": 1.804,
+    "end": 2.064
+  },
+  {
+    "word": "dalgalar",
+    "start": 2.084,
+    "end": 2.465
+  },
+  {
+    "word": "ahşap",
+    "start": 2.485,
+    "end": 2.745
+  },
+  {
+    "word": "iskeleleri",
+    "start": 2.765,
+    "end": 3.384
+  },
+  {
+    "word": "parçalarken",
+    "start": 3.404,
+    "end": 3.904
+  },
+  {
+    "word": "Romalı",
+    "start": 3.924,
+    "end": 4.304
+  },
+  {
+    "word": "bir",
+    "start": 4.324,
+    "end": 4.465
+  },
+  {
+    "word": "usta",
+    "start": 4.485,
+    "end": 4.746
+  },
+  {
+    "word": "denizin",
+    "start": 4.766,
+    "end": 5.146
+  },
+  {
+    "word": "içine",
+    "start": 5.166,
+    "end": 5.546
+  },
+  {
+    "word": "gri",
+    "start": 5.566,
+    "end": 5.708
+  },
+  {
+    "word": "bir",
+    "start": 5.728,
+    "end": 5.869
+  },
+  {
+    "word": "çamur",
+    "start": 5.889,
+    "end": 6.15
+  },
+  {
+    "word": "döktü.",
+    "start": 6.17,
+    "end": 6.478
+  },
+  {
+    "word": "Yanındaki",
+    "start": 6.618,
+    "end": 7.117
+  },
+  {
+    "word": "tüccarlar",
+    "start": 7.137,
+    "end": 7.517
+  },
+  {
+    "word": "\"Tuzlu",
+    "start": 7.537,
+    "end": 7.798
+  },
+  {
+    "word": "su",
+    "start": 7.818,
+    "end": 7.959
+  },
+  {
+    "word": "bu",
+    "start": 7.979,
+    "end": 8.121
+  },
+  {
+    "word": "harcı",
+    "start": 8.141,
+    "end": 8.401
+  },
+  {
+    "word": "anında",
+    "start": 8.421,
+    "end": 8.802
+  },
+  {
+    "word": "çürütür\"",
+    "start": 8.822,
+    "end": 9.202
+  },
+  {
+    "word": "diyerek",
+    "start": 9.222,
+    "end": 9.602
+  },
+  {
+    "word": "alay",
+    "start": 9.622,
+    "end": 9.883
+  },
+  {
+    "word": "etti.",
+    "start": 9.903,
+    "end": 10.21
+  },
+  {
+    "word": "Bugün",
+    "start": 10.35,
+    "end": 10.611
+  },
+  {
+    "word": "modern",
+    "start": 10.631,
+    "end": 10.892
+  },
+  {
+    "word": "beton",
+    "start": 10.912,
+    "end": 11.173
+  },
+  {
+    "word": "tuzlu",
+    "start": 11.193,
+    "end": 11.453
+  },
+  {
+    "word": "suda",
+    "start": 11.473,
+    "end": 11.734
+  },
+  {
+    "word": "elli",
+    "start": 11.754,
+    "end": 12.015
+  },
+  {
+    "word": "yılda",
+    "start": 12.035,
+    "end": 12.295
+  },
+  {
+    "word": "ufalanırken",
+    "start": 12.315,
+    "end": 12.935
+  },
+  {
+    "word": "antik",
+    "start": 12.955,
+    "end": 13.215
+  },
+  {
+    "word": "Roma",
+    "start": 13.235,
+    "end": 13.496
+  },
+  {
+    "word": "dalgakıranları",
+    "start": 13.516,
+    "end": 14.254
+  },
+  {
+    "word": "hâlâ",
+    "start": 14.274,
+    "end": 14.416
+  },
+  {
+    "word": "sapasağlam",
+    "start": 14.436,
+    "end": 14.935
+  },
+  {
+    "word": "duruyor.",
+    "start": 14.955,
+    "end": 15.383
+  },
+  {
+    "word": "Herkes",
+    "start": 15.523,
+    "end": 15.783
+  },
+  {
+    "word": "bu",
+    "start": 15.803,
+    "end": 15.945
+  },
+  {
+    "word": "yapıların",
+    "start": 15.965,
+    "end": 16.464
+  },
+  {
+    "word": "deniz",
+    "start": 16.484,
+    "end": 16.745
+  },
+  {
+    "word": "suyuna",
+    "start": 16.765,
+    "end": 17.145
+  },
+  {
+    "word": "direndiğini",
+    "start": 17.165,
+    "end": 17.784
+  },
+  {
+    "word": "sanıyor.",
+    "start": 17.804,
+    "end": 18.232
+  },
+  {
+    "word": "Bakın,",
+    "start": 18.372,
+    "end": 18.666
+  },
+  {
+    "word": "işin",
+    "start": 18.736,
+    "end": 18.997
+  },
+  {
+    "word": "aslı",
+    "start": 19.017,
+    "end": 19.277
+  },
+  {
+    "word": "tam",
+    "start": 19.297,
+    "end": 19.439
+  },
+  {
+    "word": "tersidir.",
+    "start": 19.459,
+    "end": 19.886
+  },
+  {
+    "word": "Roma",
+    "start": 20.026,
+    "end": 20.287
+  },
+  {
+    "word": "betonu",
+    "start": 20.307,
+    "end": 20.687
+  },
+  {
+    "word": "Vezüv",
+    "start": 20.707,
+    "end": 20.968
+  },
+  {
+    "word": "Yanardağı'ndan",
+    "start": 20.988,
+    "end": 21.607
+  },
+  {
+    "word": "toplanan",
+    "start": 21.627,
+    "end": 22.007
+  },
+  {
+    "word": "volkanik",
+    "start": 22.027,
+    "end": 22.407
+  },
+  {
+    "word": "kül",
+    "start": 22.427,
+    "end": 22.568
+  },
+  {
+    "word": "ve",
+    "start": 22.588,
+    "end": 22.73
+  },
+  {
+    "word": "kireç",
+    "start": 22.75,
+    "end": 23.01
+  },
+  {
+    "word": "taşıyla",
+    "start": 23.03,
+    "end": 23.41
+  },
+  {
+    "word": "karıştırıldı.",
+    "start": 23.43,
+    "end": 24.097
+  },
+  {
+    "word": "Deniz",
+    "start": 24.237,
+    "end": 24.497
+  },
+  {
+    "word": "suyu",
+    "start": 24.517,
+    "end": 24.778
+  },
+  {
+    "word": "betonun",
+    "start": 24.798,
+    "end": 25.178
+  },
+  {
+    "word": "mikro",
+    "start": 25.198,
+    "end": 25.459
+  },
+  {
+    "word": "gözeneklerine",
+    "start": 25.479,
+    "end": 26.218
+  },
+  {
+    "word": "sızdıkça",
+    "start": 26.238,
+    "end": 26.618
+  },
+  {
+    "word": "içindeki",
+    "start": 26.638,
+    "end": 27.137
+  },
+  {
+    "word": "minerallerle",
+    "start": 27.157,
+    "end": 27.776
+  },
+  {
+    "word": "kimyasal",
+    "start": 27.796,
+    "end": 28.177
+  },
+  {
+    "word": "reaksiyona",
+    "start": 28.197,
+    "end": 28.816
+  },
+  {
+    "word": "girdi.",
+    "start": 28.836,
+    "end": 29.144
+  },
+  {
+    "word": "Tuzlu",
+    "start": 29.284,
+    "end": 29.544
+  },
+  {
+    "word": "su",
+    "start": 29.564,
+    "end": 29.706
+  },
+  {
+    "word": "harcı",
+    "start": 29.726,
+    "end": 29.986
+  },
+  {
+    "word": "aşındırmak",
+    "start": 30.006,
+    "end": 30.506
+  },
+  {
+    "word": "yerine",
+    "start": 30.526,
+    "end": 30.906
+  },
+  {
+    "word": "alüminli",
+    "start": 30.926,
+    "end": 31.426
+  },
+  {
+    "word": "tobermorit",
+    "start": 31.446,
+    "end": 31.945
+  },
+  {
+    "word": "kristallerine",
+    "start": 31.965,
+    "end": 32.584
+  },
+  {
+    "word": "dönüştü",
+    "start": 32.604,
+    "end": 32.985
+  },
+  {
+    "word": "ve",
+    "start": 33.005,
+    "end": 33.146
+  },
+  {
+    "word": "betonu",
+    "start": 33.166,
+    "end": 33.546
+  },
+  {
+    "word": "gittikçe",
+    "start": 33.566,
+    "end": 33.946
+  },
+  {
+    "word": "sertleştirdi.",
+    "start": 33.966,
+    "end": 34.513
+  },
+  {
+    "word": "Dalgalar",
+    "start": 34.653,
+    "end": 35.033
+  },
+  {
+    "word": "limanı",
+    "start": 35.053,
+    "end": 35.433
+  },
+  {
+    "word": "her",
+    "start": 35.453,
+    "end": 35.595
+  },
+  {
+    "word": "dövdüğünde",
+    "start": 35.615,
+    "end": 36.114
+  },
+  {
+    "word": "yapı",
+    "start": 36.134,
+    "end": 36.395
+  },
+  {
+    "word": "kendini",
+    "start": 36.415,
+    "end": 36.795
+  },
+  {
+    "word": "onararak",
+    "start": 36.815,
+    "end": 37.315
+  },
+  {
+    "word": "güçlendi.",
+    "start": 37.335,
+    "end": 37.762
+  }
+]

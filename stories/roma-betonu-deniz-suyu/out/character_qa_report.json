@@ -1,0 +1,195 @@
+{
+  "story": "roma-betonu-deniz-suyu",
+  "timestamp": "2026-12-06T16:35:55.919Z",
+  "passed": true,
+  "characterCount": 4,
+  "distinctOutfitsOk": true,
+  "duplicateOutfits": [],
+  "vision": {
+    "skipped": true,
+    "error": "{\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNAVAILABLE\"}}",
+    "issues": []
+  },
+  "characters": [
+    {
+      "id": "vitruvius",
+      "spec": {
+        "height": 1.72,
+        "seed": 7,
+        "robe": "#7d2a34",
+        "sash": "#d9b054",
+        "hat": "laurel",
+        "hatColor": "#c9a444",
+        "beard": "none",
+        "beardColor": "#4a4052",
+        "headW": 276,
+        "headH": 258,
+        "id": "vitruvius",
+        "archetype": "roman_general",
+        "collar": "toga"
+      },
+      "passed": true,
+      "checks": [
+        {
+          "id": "no_edge_clipping",
+          "ok": true,
+          "value": 0,
+          "target": "0 kesik kenar pikseli"
+        },
+        {
+          "id": "white_head",
+          "ok": true,
+          "value": "79.7%",
+          "target": ">=45% beyaz kafa"
+        },
+        {
+          "id": "plum_ink_features",
+          "ok": true,
+          "value": "18.4%",
+          "target": "3%-35% murdum cizgi/goz/kas"
+        },
+        {
+          "id": "outfit_integrity",
+          "ok": true,
+          "value": "100.0%",
+          "target": ">=55% kopuksuz govde/kiyafet"
+        }
+      ]
+    },
+    {
+      "id": "critic",
+      "spec": {
+        "height": 1.72,
+        "seed": 14,
+        "robe": "#5e2c48",
+        "sash": "#e0b44c",
+        "hat": "crown",
+        "hatColor": "#e6be52",
+        "beard": "short",
+        "beardColor": "#52445a",
+        "headW": 276,
+        "headH": 258,
+        "id": "critic",
+        "archetype": "medieval_king",
+        "collar": "cape"
+      },
+      "passed": true,
+      "checks": [
+        {
+          "id": "no_edge_clipping",
+          "ok": true,
+          "value": 0,
+          "target": "0 kesik kenar pikseli"
+        },
+        {
+          "id": "white_head",
+          "ok": true,
+          "value": "69.3%",
+          "target": ">=45% beyaz kafa"
+        },
+        {
+          "id": "plum_ink_features",
+          "ok": true,
+          "value": "23.3%",
+          "target": "3%-35% murdum cizgi/goz/kas"
+        },
+        {
+          "id": "outfit_integrity",
+          "ok": true,
+          "value": "100.0%",
+          "target": ">=55% kopuksuz govde/kiyafet"
+        }
+      ]
+    },
+    {
+      "id": "witness",
+      "spec": {
+        "height": 1.72,
+        "seed": 21,
+        "robe": "#5e2c48",
+        "sash": "#e0b44c",
+        "hat": "beret",
+        "hatColor": "#e6be52",
+        "beard": "short",
+        "beardColor": "#52445a",
+        "headW": 276,
+        "headH": 258,
+        "id": "witness",
+        "archetype": "medieval_king",
+        "collar": "cape"
+      },
+      "passed": true,
+      "checks": [
+        {
+          "id": "no_edge_clipping",
+          "ok": true,
+          "value": 0,
+          "target": "0 kesik kenar pikseli"
+        },
+        {
+          "id": "white_head",
+          "ok": true,
+          "value": "69.8%",
+          "target": ">=45% beyaz kafa"
+        },
+        {
+          "id": "plum_ink_features",
+          "ok": true,
+          "value": "23.3%",
+          "target": "3%-35% murdum cizgi/goz/kas"
+        },
+        {
+          "id": "outfit_integrity",
+          "ok": true,
+          "value": "100.0%",
+          "target": ">=55% kopuksuz govde/kiyafet"
+        }
+      ]
+    },
+    {
+      "id": "helper",
+      "spec": {
+        "height": 1.72,
+        "seed": 28,
+        "robe": "#5e2c48",
+        "sash": "#e0b44c",
+        "hat": "cap",
+        "hatColor": "#e6be52",
+        "beard": "short",
+        "beardColor": "#52445a",
+        "headW": 276,
+        "headH": 258,
+        "id": "helper",
+        "archetype": "medieval_king",
+        "collar": "cape"
+      },
+      "passed": true,
+      "checks": [
+        {
+          "id": "no_edge_clipping",
+          "ok": true,
+          "value": 0,
+          "target": "0 kesik kenar pikseli"
+        },
+        {
+          "id": "white_head",
+          "ok": true,
+          "value": "68.0%",
+          "target": ">=45% beyaz kafa"
+        },
+        {
+          "id": "plum_ink_features",
+          "ok": true,
+          "value": "24.7%",
+          "target": "3%-35% murdum cizgi/goz/kas"
+        },
+        {
+          "id": "outfit_integrity",
+          "ok": true,
+          "value": "99.9%",
+          "target": ">=55% kopuksuz govde/kiyafet"
+        }
+      ]
+    }
+  ]
+}

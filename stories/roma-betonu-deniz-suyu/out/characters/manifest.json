@@ -1,0 +1,78 @@
+[
+  {
+    "id": "vitruvius",
+    "file": "/home/runner/work/yumurta-shorts-auto/yumurta-shorts-auto/stories/roma-betonu-deniz-suyu/out/characters/vitruvius.png",
+    "spec": {
+      "height": 1.72,
+      "seed": 7,
+      "robe": "#7d2a34",
+      "sash": "#d9b054",
+      "hat": "laurel",
+      "hatColor": "#c9a444",
+      "beard": "none",
+      "beardColor": "#4a4052",
+      "headW": 276,
+      "headH": 258,
+      "id": "vitruvius",
+      "archetype": "roman_general",
+      "collar": "toga"
+    }
+  },
+  {
+    "id": "critic",
+    "file": "/home/runner/work/yumurta-shorts-auto/yumurta-shorts-auto/stories/roma-betonu-deniz-suyu/out/characters/critic.png",
+    "spec": {
+      "height": 1.72,
+      "seed": 14,
+      "robe": "#5e2c48",
+      "sash": "#e0b44c",
+      "hat": "crown",
+      "hatColor": "#e6be52",
+      "beard": "short",
+      "beardColor": "#52445a",
+      "headW": 276,
+      "headH": 258,
+      "id": "critic",
+      "archetype": "medieval_king",
+      "collar": "cape"
+    }
+  },
+  {
+    "id": "witness",
+    "file": "/home/runner/work/yumurta-shorts-auto/yumurta-shorts-auto/stories/roma-betonu-deniz-suyu/out/characters/witness.png",
+    "spec": {
+      "height": 1.72,
+      "seed": 21,
+      "robe": "#5e2c48",
+      "sash": "#e0b44c",
+      "hat": "beret",
+      "hatColor": "#e6be52",
+      "beard": "short",
+      "beardColor": "#52445a",
+      "headW": 276,
+      "headH": 258,
+      "id": "witness",
+      "archetype": "medieval_king",
+      "collar": "cape"
+    }
+  },
+  {
+    "id": "helper",
+    "file": "/home/runner/work/yumurta-shorts-auto/yumurta-shorts-auto/stories/roma-betonu-deniz-suyu/out/characters/helper.png",
+    "spec": {
+      "height": 1.72,
+      "seed": 28,
+      "robe": "#5e2c48",
+      "sash": "#e0b44c",
+      "hat": "cap",
+      "hatColor": "#e6be52",
+      "beard": "short",
+      "beardColor": "#52445a",
+      "headW": 276,
+      "headH": 258,
+      "id": "helper",
+      "archetype": "medieval_king",
+      "collar": "cape"
+    }
+  }
+]

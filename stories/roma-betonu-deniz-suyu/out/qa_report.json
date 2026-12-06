@@ -1,0 +1,203 @@
+{
+  "story": "roma-betonu-deniz-suyu",
+  "timestamp": "2026-12-06T17:06:23.409Z",
+  "passed": true,
+  "score": "21/21",
+  "metrics": {
+    "duration": 38.182,
+    "loudness": {
+      "lufs": -14,
+      "peak": -2.3
+    },
+    "wps": 2.6190351474516786,
+    "maxGap": 0.14000000000000057,
+    "visual": {
+      "frameCount": 76,
+      "staticRatio": 0,
+      "hardCuts": 0,
+      "blankFrames": 0,
+      "first5sChanges": 4,
+      "avgContrast": 0.5169941976813501,
+      "avgP5": 0.038849184608184976,
+      "avgP95": 0.5558433822895351,
+      "avgWarmShare": 0.16492497157244965,
+      "avgCoolShare": 0.7225931002274205,
+      "avgBrightShare": 0.03379477339181286,
+      "avgVignette": 0.6674962585321844,
+      "avgDetail": 0.03972097938299789,
+      "darkBlueRatio": 2.637234085549926,
+      "captionContrast": 0.9972205779153768
+    }
+  },
+  "checks": [
+    {
+      "id": "no_cloned_template",
+      "domain": "technical",
+      "ok": true,
+      "value": "ozgun 3B sahne",
+      "target": "ozgun sahne",
+      "fixHint": null
+    },
+    {
+      "id": "resolution",
+      "domain": "technical",
+      "ok": true,
+      "value": "1080x1920",
+      "target": "1080x1920",
+      "fixHint": null
+    },
+    {
+      "id": "codec_audio",
+      "domain": "technical",
+      "ok": true,
+      "value": "aac",
+      "target": "aac",
+      "fixHint": "remix_audio"
+    },
+    {
+      "id": "duration",
+      "domain": "technical",
+      "ok": true,
+      "value": "38.2s",
+      "target": "24-65s (Shorts 25-45s)",
+      "fixHint": "retime_audio"
+    },
+    {
+      "id": "loudness_lufs",
+      "domain": "audio",
+      "ok": true,
+      "value": "-14.0 LUFS",
+      "target": "-14 LUFS (±2.5)",
+      "fixHint": "remix_audio"
+    },
+    {
+      "id": "first_word",
+      "domain": "audio",
+      "ok": true,
+      "value": "0.00s",
+      "target": "0.0s",
+      "fixHint": "retime_audio"
+    },
+    {
+      "id": "speech_tempo",
+      "domain": "audio",
+      "ok": true,
+      "value": "2.62 w/s",
+      "target": "2.4-2.9 w/s",
+      "fixHint": "retime_audio"
+    },
+    {
+      "id": "max_silence_gap",
+      "domain": "audio",
+      "ok": true,
+      "value": "0.14s",
+      "target": "<=0.90s",
+      "fixHint": "retime_audio"
+    },
+    {
+      "id": "bakin_hook",
+      "domain": "script",
+      "ok": true,
+      "value": true,
+      "target": "metinde \"Bakın,\" var",
+      "fixHint": null
+    },
+    {
+      "id": "static_frames",
+      "domain": "camera",
+      "ok": true,
+      "value": "0.0%",
+      "target": "<=7% (max 12%)",
+      "fixHint": "boost_motion"
+    },
+    {
+      "id": "hard_cuts",
+      "domain": "camera",
+      "ok": true,
+      "value": 0,
+      "target": "0-2 (max 4)",
+      "fixHint": null
+    },
+    {
+      "id": "blank_frames",
+      "domain": "camera",
+      "ok": true,
+      "value": 0,
+      "target": "0",
+      "fixHint": null
+    },
+    {
+      "id": "opening_hook_motion",
+      "domain": "camera",
+      "ok": true,
+      "value": 4,
+      "target": ">=3 degisim (ilk 5s)",
+      "fixHint": null
+    },
+    {
+      "id": "contrast",
+      "domain": "lighting",
+      "ok": true,
+      "value": "0.517",
+      "target": ">=0.57 (min 0.48)",
+      "fixHint": "boost_contrast"
+    },
+    {
+      "id": "no_pure_black",
+      "domain": "color",
+      "ok": true,
+      "value": "0.039",
+      "target": "0.044-0.200",
+      "fixHint": "raise_purple_lift"
+    },
+    {
+      "id": "purple_shadow_tint",
+      "domain": "color",
+      "ok": true,
+      "value": "2.64",
+      "target": ">=0.85 (mavi/mor golge)",
+      "fixHint": "raise_purple_lift"
+    },
+    {
+      "id": "warm_share_cap",
+      "domain": "color",
+      "ok": true,
+      "value": "16.5%",
+      "target": "<=75%",
+      "fixHint": "cool_down_warmth"
+    },
+    {
+      "id": "cool_share_floor",
+      "domain": "color",
+      "ok": true,
+      "value": "72.3%",
+      "target": ">=26% (min 18%)",
+      "fixHint": "cool_down_warmth"
+    },
+    {
+      "id": "light_source_visible",
+      "domain": "lighting",
+      "ok": true,
+      "value": "3.38%",
+      "target": "0.1%-5.2%",
+      "fixHint": "tune_bloom"
+    },
+    {
+      "id": "surface_detail",
+      "domain": "line_texture",
+      "ok": true,
+      "value": "0.040",
+      "target": ">=0.042 (min 0.018)",
+      "fixHint": null
+    },
+    {
+      "id": "caption_legibility",
+      "domain": "caption",
+      "ok": true,
+      "value": "1.00",
+      "target": ">=0.35",
+      "fixHint": null
+    }
+  ],
+  "failed": []
+}
