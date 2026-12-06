@@ -1,7 +1,8 @@
 import { CamPath, smoother } from './camera.js';
 import { Toon, Arm3D, flap, blinkAt } from './toon.js';
 import { CharacterRegistry } from './characters.js';
-import { Smoke, beam, ribbon, HDR } from './fx.js';
+import { Smoke, Sparks, beam, ribbon, HDR } from './fx.js';
+import { WeatherSystem, weatherForScene } from './weather.js';
 import { D, painted, stoneTex, woodTex, wallTex, carpetTex, ciniTex, frizTex, domeTex } from './paint.js';
 import { holedWall, vistaMat, nightCityTex, dayGardenTex } from './vista.js';
 import { kandil, voussoirArch, keySpot, shadows } from './props.js';
@@ -558,13 +559,38 @@ export function createDynamicStory(config) {
       );
       shadows(setMech);
 
-      // Atmosferik parcaciklar
+      // Atmosferik parcaciklar + konuya ozel 3B hava durumu & kivilcim motoru
       const smoke = new Smoke(scene, { color: '#b9adb8', maxPoints: 2400, H: ctx.height, near: 1.5 });
       smoke.add({
         n: 60, size: 0.4, alpha: 0.24, speed: 0.22, seed: 2,
         on: () => true,
         path: (u, t) => [0.6 + Math.sin(u * 8 + t) * 0.4, 1.4 + u * 4.5, -0.4 + Math.cos(u * 6 + t) * 0.3]
       });
+      const weather = new WeatherSystem(setMain, {
+        mode: weatherForScene(env),
+        count: 200,
+        H: ctx.height,
+        origin: [0, 0.2, 0],
+        radius: 7.5
+      });
+      const sparks = new Sparks(setMech, {
+        origin: [0, 1.55, 0],
+        count: 52,
+        H: ctx.height,
+        color: '#ffd27a'
+      });
+
+      const PROP_BY_SCENE = {
+        harbor_outdoor: 'lantern',
+        ship_cabin: 'compass',
+        modern_lab: 'flask',
+        ancient_workshop: 'magnifier',
+        medieval_castle: 'sword',
+        astronomy_tower: 'compass',
+        desert_caravan: 'lantern',
+        ottoman_dome: 'scroll'
+      };
+      const leadProp = PROP_BY_SCENE[env] || 'scroll';
 
       // KELIMELERE BAGLI KAMERA YOLU + SEAMLESS LOOP
       const dur = ctx.words.length ? ctx.words[ctx.words.length - 1].end + 0.15 : 35;
@@ -613,7 +639,7 @@ export function createDynamicStory(config) {
       return {
         sets: { setMain, setDay, setMech },
         cast: { [leadId]: lead, critic, witness, helper },
-        dyn: { lamp1, dayLamp, mLamp, hero1, heroMech, armLead, flowRibbon, smoke },
+        dyn: { lamp1, dayLamp, mLamp, hero1, heroMech, armLead, flowRibbon, smoke, weather, sparks, leadProp },
         cp,
         times: { tBakin, tObj, tProb, tSecret, tAnalogy, tReveal, tFinale, dur }
       };
@@ -623,11 +649,13 @@ export function createDynamicStory(config) {
       const { times } = st;
       return [
         { t: Math.max(0, times.tBakin - 0.1), type: 'whoosh', dur: 0.35 },
+        { t: Math.max(0, times.tSecret - 0.65), type: 'rise', dur: 0.6 },
         { t: Math.max(0, times.tSecret - 0.1), type: 'whoosh', dur: 0.35 },
         { t: Math.max(0, times.tReveal - 0.1), type: 'whoosh', dur: 0.35 },
         { t: times.tObj, type: 'laugh', dur: 0.45 },
         { t: times.tProb, type: 'boom', dur: 0.5 },
         { t: times.tAnalogy, type: 'cut', dur: 0.2 },
+        { t: times.tReveal + 0.15, type: 'pop', dur: 0.14 },
         { t: times.tFinale, type: 'shimmer', dur: 0.85 }
       ];
     },
@@ -653,10 +681,18 @@ export function createDynamicStory(config) {
       dyn.heroMech.update(t, mechProg);
       dyn.flowRibbon.update(t);
       dyn.smoke.update(t);
+      dyn.weather.update(t, activeSet === 'main' ? 1.0 : 0.0);
+      dyn.sparks.update(t, activeSet === 'mech' ? (0.45 + mechProg * 0.55) : 0.0);
 
       const mouthVal = flap(env, t, 30);
       const lead = cast[leadId];
       const mainTint = tintFor('main');
+      const hopPulse = (t0, durH = 0.42) => {
+        const u = (t - t0) / durH;
+        return u > 0 && u < 1 ? Math.sin(Math.PI * u) : 0;
+      };
+      const leadHop = hopPulse(times.tFinale, 0.45);
+      const criticHop = hopPulse(times.tObj, 0.4);
 
       lead.setTint(mainTint);
       lead.faceCamera(cam.pos);
@@ -665,16 +701,19 @@ export function createDynamicStory(config) {
         mouth: t >= times.tFinale ? mouthVal * 0.65 : 0,
         look: lerp(0.45, 0.08, ramp(t, times.tFinale - 0.2, times.tFinale + 0.4)),
         blink: blinkAt(t, 1, [A(anchors.wide || ''), A(anchors.finale || '')]),
+        tilt: Math.sin(t * 2.1) * 2.2,
+        squash: 1 + Math.sin(t * 3.2) * 0.015 + leadHop * 0.06,
+        hop: leadHop * 0.55,
         noArmR: true,
-        armL: [-20, 62],
-        propL: 'scroll',
+        armL: [-20 + Math.sin(t * 2.6) * 8, 62 - mouthVal * 16],
+        propL: dyn.leadProp,
         lit: 1,
         shade: '#d6d1f2',
         rim: { color: '#ffb45a', a: 0.36 }
       });
       dyn.armLead.visible = activeSet === 'main';
       if (activeSet === 'main') {
-        dyn.armLead.set(1, [0.25, 1.35, -0.25], { sag: 0.05 });
+        dyn.armLead.set(1, [0.25, 1.35 + Math.sin(t * 3.1) * 0.06, -0.25], { sag: 0.05 });
         lead.castFrom(dyn.lamp1.flameAt());
       }
 
@@ -686,6 +725,10 @@ export function createDynamicStory(config) {
         mouth: laughing ? mouthVal : 0,
         look: 0.4,
         blink: blinkAt(t, 2, []),
+        squash: 1 + criticHop * 0.07,
+        hop: criticHop * 0.65,
+        armL: laughing ? [-35, 32] : [-18, 65],
+        armR: laughing ? [35, 32] : [18, 65],
         lit: 1,
         shade: '#d6d1f2'
       });
@@ -697,6 +740,8 @@ export function createDynamicStory(config) {
         expr: laughing ? 'grin' : 'worried',
         look: -0.35,
         blink: blinkAt(t, 3, []),
+        tilt: Math.sin(t * 1.8 + 1.2) * 2.5,
+        sweat: !laughing && t > times.tProb,
         lit: -1,
         shade: '#d6d1f2'
       });
@@ -708,6 +753,7 @@ export function createDynamicStory(config) {
         expr: 'surprised',
         look: 0.4,
         blink: blinkAt(t, 5, []),
+        walkPhase: activeSet === 'day' ? t * 4.5 : 0,
         lit: 1,
         shade: '#e8e3f4'
       });
