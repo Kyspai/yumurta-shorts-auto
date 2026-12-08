@@ -583,8 +583,8 @@ export function createDynamicStory(config) {
       const cLamp = kandil({ chain: 1.0, s: 0.95, light: 5.8, range: 9, decay: 1.6, halo: 0.55 });
       cLamp.group.position.set(0, 4.1, -0.4);
       setCrowd.add(cLamp.group);
-      const crowdCritic = new Toon(setCrowd, reg.resolve('critic', sideArchetype, { hat: 'fez', beard: 'mustache' })).setPos(-0.75, 0, -0.35);
-      const crowdWitness = new Toon(setCrowd, reg.resolve('witness', sideArchetype, { hat: 'cap' })).setPos(0.95, 0, -0.55);
+      const crowdCritic = new Toon(setCrowd, reg.resolve('critic', sideArchetype)).setPos(-0.75, 0, -0.35);
+      const crowdWitness = new Toon(setCrowd, reg.resolve('witness', sideArchetype, { hat: 'beret' })).setPos(0.95, 0, -0.55);
       shadows(setCrowd);
 
       // SET 5 (x = 400): PANORAMIK GOZLEM TERASI (Genis gece manzarasi + isik huzmesi + anit)
@@ -724,7 +724,8 @@ export function createDynamicStory(config) {
 
       return {
         sets: { setMain, setCrowd, setDay, setMech, setVista },
-        cast: { [leadId]: lead, critic, witness, helper, crowdCritic, crowdWitness, vistaLead },
+        cast: { [leadId]: lead, critic, witness, helper },
+        mirrors: { crowdCritic, crowdWitness, vistaLead },
         dyn: { lamp1, cLamp, dayLamp, mLamp, vLamp, hero1, heroMech, vistaHero, vistaBeam, armLead, flowRibbon, smoke, weather, sparks, leadProp },
         cp,
         times: { tBakin, tObj, tProb, tSecret, tAnalogy, tReveal, tFinale, dur, sentenceCount: sentenceTimes.length }
@@ -743,6 +744,7 @@ export function createDynamicStory(config) {
     frame(t, ctx, st) {
       const { env, A } = ctx;
       const { sets, cast, dyn, cp, times } = st;
+      const mir = st.mirrors || {};
       const cam = cp.at(t);
       const cx = cam.pos.x;
       const activeSet = cx < 50 ? 'main' : cx < 150 ? 'crowd' : cx < 250 ? 'day' : cx < 350 ? 'mech' : 'vista';
@@ -844,9 +846,9 @@ export function createDynamicStory(config) {
       });
       cast.helper.castFrom(dyn.dayLamp.flameAt());
 
-      cast.crowdCritic.setTint(mainTint);
-      cast.crowdCritic.faceCamera(cam.pos);
-      cast.crowdCritic.draw({
+      mir.crowdCritic.setTint(mainTint);
+      mir.crowdCritic.faceCamera(cam.pos);
+      mir.crowdCritic.draw({
         expr: laughing ? 'laugh' : 'angry',
         mouth: activeSet === 'crowd' ? mouthVal : 0,
         look: 0.35,
@@ -856,11 +858,11 @@ export function createDynamicStory(config) {
         lit: 1,
         shade: '#d6d1f2'
       });
-      cast.crowdCritic.castFrom(dyn.cLamp.flameAt());
+      mir.crowdCritic.castFrom(dyn.cLamp.flameAt());
 
-      cast.crowdWitness.setTint(mainTint);
-      cast.crowdWitness.faceCamera(cam.pos);
-      cast.crowdWitness.draw({
+      mir.crowdWitness.setTint(mainTint);
+      mir.crowdWitness.faceCamera(cam.pos);
+      mir.crowdWitness.draw({
         expr: 'surprised',
         look: -0.3,
         blink: blinkAt(t, 7, []),
@@ -868,11 +870,11 @@ export function createDynamicStory(config) {
         lit: -1,
         shade: '#d6d1f2'
       });
-      cast.crowdWitness.castFrom(dyn.cLamp.flameAt());
+      mir.crowdWitness.castFrom(dyn.cLamp.flameAt());
 
-      cast.vistaLead.setTint(mainTint);
-      cast.vistaLead.faceCamera(cam.pos);
-      cast.vistaLead.draw({
+      mir.vistaLead.setTint(mainTint);
+      mir.vistaLead.faceCamera(cam.pos);
+      mir.vistaLead.draw({
         expr: t >= times.tReveal ? 'proud' : 'focused',
         mouth: activeSet === 'vista' ? mouthVal * 0.75 : 0,
         look: 0.28,
@@ -884,7 +886,7 @@ export function createDynamicStory(config) {
         shade: '#d6d1f2',
         rim: { color: '#9ec4ff', a: 0.4 }
       });
-      cast.vistaLead.castFrom(dyn.vLamp.flameAt());
+      mir.vistaLead.castFrom(dyn.vLamp.flameAt());
 
       const lookMap = {
         main:  { focus: 3.4, coc: t < 2.2 ? 2.2 : 0, range: 6, sat: 1.24, contrast: 1.16, lift: [0.125, 0.105, 0.19], bloom: 0.9, vignette: 0.2, tint: GRADE.main },
