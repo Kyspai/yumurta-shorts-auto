@@ -121,6 +121,11 @@ KATI KURALLAR:
         break;
       } catch (err) {
         lastErr = err;
+        const msg = String(err.status || err.message || '');
+        if (/429|RESOURCE_EXHAUSTED|quota/i.test(msg)) {
+          console.warn(`[generate_story] ${model} gunluk kota dolu, hemen siradaki modele geciliyor.`);
+          break;
+        }
         const waitMs = attempt * 4000;
         console.warn(`[generate_story] ${model} deneme ${attempt} basarisiz (${err.status || err.message}), ${waitMs}ms bekleniyor...`);
         await new Promise((r) => setTimeout(r, waitMs));
