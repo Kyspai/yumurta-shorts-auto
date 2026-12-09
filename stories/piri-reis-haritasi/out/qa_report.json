@@ -1,15 +1,15 @@
 {
   "story": "piri-reis-haritasi",
-  "timestamp": "2026-12-08T22:39:41.940Z",
+  "timestamp": "2026-12-09T17:24:11.670Z",
   "passed": true,
   "score": "21/21",
   "metrics": {
-    "duration": 35.876,
+    "duration": 35.891,
     "loudness": {
       "lufs": -14,
       "peak": -2.3
     },
-    "wps": 2.6201360240829525,
+    "wps": 2.6190409852052046,
     "maxGap": 0.14000000000000057,
     "visual": {
       "frameCount": 72,
@@ -17,16 +17,16 @@
       "hardCuts": 0,
       "blankFrames": 0,
       "first5sChanges": 10,
-      "avgContrast": 0.674046230605907,
-      "avgP5": 0.045477778340379395,
-      "avgP95": 0.7195240089462863,
-      "avgWarmShare": 0.3564676568930041,
-      "avgCoolShare": 0.30362943672839504,
-      "avgBrightShare": 0.03745681155692731,
-      "avgVignette": 0.586087090667419,
-      "avgDetail": 0.0470286162881511,
-      "darkBlueRatio": 1.2635788762355316,
-      "captionContrast": 0.9987896078431375
+      "avgContrast": 0.67438028463059,
+      "avgP5": 0.04547780007123947,
+      "avgP95": 0.7198580847018294,
+      "avgWarmShare": 0.356657557441701,
+      "avgCoolShare": 0.30374432013031544,
+      "avgBrightShare": 0.03745477537722909,
+      "avgVignette": 0.5863128206898098,
+      "avgDetail": 0.04704561826585926,
+      "darkBlueRatio": 1.2634016485436241,
+      "captionContrast": 0.9987938235294119
     }
   },
   "checks": [
@@ -162,7 +162,7 @@
       "id": "warm_share_cap",
       "domain": "color",
       "ok": true,
-      "value": "35.6%",
+      "value": "35.7%",
       "target": "<=75%",
       "fixHint": "cool_down_warmth"
     },
