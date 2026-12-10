@@ -1,0 +1,195 @@
+{
+  "story": "arsimet-burgu",
+  "timestamp": "2026-12-10T17:14:50.465Z",
+  "passed": true,
+  "characterCount": 4,
+  "distinctOutfitsOk": true,
+  "duplicateOutfits": [],
+  "vision": {
+    "skipped": true,
+    "error": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 14h45m9.539658106s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.Help\",\"links\":[{\"description\":\"Learn more about Gemini API quotas\",\"url\":\"https://aistudio.google.com/docs/rate-limits\"}]},{\"@type\":\"type.googleapis.com/google.rpc.QuotaFailure\",\"violations\":[{\"description\":\"Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\"quotaMetric\":\"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\"quotaId\":\"GenerateRequestsPerDayPerProjectPerModel-FreeTier\",\"quotaDimensions\":{\"model\":\"gemini-3.8-flash\",\"location\":\"global\"},\"quotaValue\":\"20\"}]},{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"53109s\"}]}}",
+    "issues": []
+  },
+  "characters": [
+    {
+      "id": "arsimet",
+      "spec": {
+        "height": 1.72,
+        "seed": 21,
+        "robe": "#524b78",
+        "sash": "#d9b054",
+        "hat": "none",
+        "hatColor": "#c9a444",
+        "beard": "long",
+        "beardColor": "#dcdce8",
+        "headW": 276,
+        "headH": 258,
+        "id": "arsimet",
+        "archetype": "roman_general",
+        "collar": "toga"
+      },
+      "passed": true,
+      "checks": [
+        {
+          "id": "no_edge_clipping",
+          "ok": true,
+          "value": 0,
+          "target": "0 kesik kenar pikseli"
+        },
+        {
+          "id": "white_head",
+          "ok": true,
+          "value": "76.9%",
+          "target": ">=45% beyaz kafa"
+        },
+        {
+          "id": "plum_ink_features",
+          "ok": true,
+          "value": "21.0%",
+          "target": "3%-35% murdum cizgi/goz/kas"
+        },
+        {
+          "id": "outfit_integrity",
+          "ok": true,
+          "value": "100.0%",
+          "target": ">=55% kopuksuz govde/kiyafet"
+        }
+      ]
+    },
+    {
+      "id": "critic",
+      "spec": {
+        "height": 1.72,
+        "seed": 14,
+        "robe": "#473a62",
+        "sash": "#c89242",
+        "hat": "beret",
+        "hatColor": "#7a2f46",
+        "beard": "long",
+        "beardColor": "#cfd0de",
+        "headW": 276,
+        "headH": 258,
+        "id": "critic",
+        "archetype": "renaissance_genius",
+        "collar": "ruff"
+      },
+      "passed": true,
+      "checks": [
+        {
+          "id": "no_edge_clipping",
+          "ok": true,
+          "value": 0,
+          "target": "0 kesik kenar pikseli"
+        },
+        {
+          "id": "white_head",
+          "ok": true,
+          "value": "76.2%",
+          "target": ">=45% beyaz kafa"
+        },
+        {
+          "id": "plum_ink_features",
+          "ok": true,
+          "value": "21.4%",
+          "target": "3%-35% murdum cizgi/goz/kas"
+        },
+        {
+          "id": "outfit_integrity",
+          "ok": true,
+          "value": "100.0%",
+          "target": ">=55% kopuksuz govde/kiyafet"
+        }
+      ]
+    },
+    {
+      "id": "witness",
+      "spec": {
+        "height": 1.72,
+        "seed": 21,
+        "robe": "#6d3948",
+        "sash": "#c89242",
+        "hat": "beret",
+        "hatColor": "#7a2f46",
+        "beard": "long",
+        "beardColor": "#cfd0de",
+        "headW": 276,
+        "headH": 258,
+        "id": "witness",
+        "archetype": "renaissance_genius",
+        "collar": "ruff"
+      },
+      "passed": true,
+      "checks": [
+        {
+          "id": "no_edge_clipping",
+          "ok": true,
+          "value": 0,
+          "target": "0 kesik kenar pikseli"
+        },
+        {
+          "id": "white_head",
+          "ok": true,
+          "value": "75.3%",
+          "target": ">=45% beyaz kafa"
+        },
+        {
+          "id": "plum_ink_features",
+          "ok": true,
+          "value": "22.4%",
+          "target": "3%-35% murdum cizgi/goz/kas"
+        },
+        {
+          "id": "outfit_integrity",
+          "ok": true,
+          "value": "100.0%",
+          "target": ">=55% kopuksuz govde/kiyafet"
+        }
+      ]
+    },
+    {
+      "id": "helper",
+      "spec": {
+        "height": 1.72,
+        "seed": 28,
+        "robe": "#473a62",
+        "sash": "#c89242",
+        "hat": "cap",
+        "hatColor": "#7a2f46",
+        "beard": "long",
+        "beardColor": "#cfd0de",
+        "headW": 276,
+        "headH": 258,
+        "id": "helper",
+        "archetype": "renaissance_genius",
+        "collar": "ruff"
+      },
+      "passed": true,
+      "checks": [
+        {
+          "id": "no_edge_clipping",
+          "ok": true,
+          "value": 0,
+          "target": "0 kesik kenar pikseli"
+        },
+        {
+          "id": "white_head",
+          "ok": true,
+          "value": "73.9%",
+          "target": ">=45% beyaz kafa"
+        },
+        {
+          "id": "plum_ink_features",
+          "ok": true,
+          "value": "23.4%",
+          "target": "3%-35% murdum cizgi/goz/kas"
+        },
+        {
+          "id": "outfit_integrity",
+          "ok": true,
+          "value": "99.9%",
+          "target": ">=55% kopuksuz govde/kiyafet"
+        }
+      ]
+    }
+  ]
+}

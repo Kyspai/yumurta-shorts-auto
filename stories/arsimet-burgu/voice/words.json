@@ -1,0 +1,432 @@
+[
+  {
+    "word": "Su",
+    "start": 0,
+    "end": 0.133
+  },
+  {
+    "word": "aşağıdan",
+    "start": 0.153,
+    "end": 0.625
+  },
+  {
+    "word": "yukarıya",
+    "start": 0.645,
+    "end": 1.117
+  },
+  {
+    "word": "nasıl",
+    "start": 1.137,
+    "end": 1.382
+  },
+  {
+    "word": "akar.",
+    "start": 1.402,
+    "end": 1.686
+  },
+  {
+    "word": "Yerçekimi",
+    "start": 1.826,
+    "end": 2.298
+  },
+  {
+    "word": "kanununa",
+    "start": 2.318,
+    "end": 2.79
+  },
+  {
+    "word": "meydan",
+    "start": 2.81,
+    "end": 3.056
+  },
+  {
+    "word": "okuyan",
+    "start": 3.076,
+    "end": 3.435
+  },
+  {
+    "word": "bu",
+    "start": 3.455,
+    "end": 3.588
+  },
+  {
+    "word": "deli",
+    "start": 3.608,
+    "end": 3.853
+  },
+  {
+    "word": "soruyu",
+    "start": 3.873,
+    "end": 4.232
+  },
+  {
+    "word": "mühendisler",
+    "start": 4.252,
+    "end": 4.724
+  },
+  {
+    "word": "asırlarca",
+    "start": 4.744,
+    "end": 5.216
+  },
+  {
+    "word": "çözemedi.",
+    "start": 5.236,
+    "end": 5.746
+  },
+  {
+    "word": "Arşimet",
+    "start": 5.886,
+    "end": 6.245
+  },
+  {
+    "word": "ise",
+    "start": 6.265,
+    "end": 6.511
+  },
+  {
+    "word": "suyu",
+    "start": 6.531,
+    "end": 6.777
+  },
+  {
+    "word": "yukarı",
+    "start": 6.797,
+    "end": 7.156
+  },
+  {
+    "word": "tırmandırmak",
+    "start": 7.176,
+    "end": 7.648
+  },
+  {
+    "word": "amacıyla",
+    "start": 7.668,
+    "end": 8.14
+  },
+  {
+    "word": "devasa",
+    "start": 8.16,
+    "end": 8.518
+  },
+  {
+    "word": "borunun",
+    "start": 8.538,
+    "end": 8.897
+  },
+  {
+    "word": "içine",
+    "start": 8.917,
+    "end": 9.276
+  },
+  {
+    "word": "dönen",
+    "start": 9.296,
+    "end": 9.542
+  },
+  {
+    "word": "eğik",
+    "start": 9.562,
+    "end": 9.808
+  },
+  {
+    "word": "silindir",
+    "start": 9.828,
+    "end": 10.186
+  },
+  {
+    "word": "yerleştirdi.",
+    "start": 10.206,
+    "end": 10.717
+  },
+  {
+    "word": "Bu",
+    "start": 10.857,
+    "end": 10.989
+  },
+  {
+    "word": "su",
+    "start": 11.009,
+    "end": 11.142
+  },
+  {
+    "word": "yukarı",
+    "start": 11.162,
+    "end": 11.521
+  },
+  {
+    "word": "çıkmaz",
+    "start": 11.541,
+    "end": 11.787
+  },
+  {
+    "word": "diyenlere",
+    "start": 11.807,
+    "end": 12.279
+  },
+  {
+    "word": "inat,",
+    "start": 12.299,
+    "end": 12.574
+  },
+  {
+    "word": "vida",
+    "start": 12.644,
+    "end": 12.889
+  },
+  {
+    "word": "mekanizması",
+    "start": 12.909,
+    "end": 13.494
+  },
+  {
+    "word": "her",
+    "start": 13.514,
+    "end": 13.647
+  },
+  {
+    "word": "dönüşte",
+    "start": 13.667,
+    "end": 14.026
+  },
+  {
+    "word": "suyu",
+    "start": 14.046,
+    "end": 14.292
+  },
+  {
+    "word": "yukarı",
+    "start": 14.312,
+    "end": 14.67
+  },
+  {
+    "word": "taşıdı.",
+    "start": 14.69,
+    "end": 15.088
+  },
+  {
+    "word": "Bakın,",
+    "start": 15.228,
+    "end": 15.503
+  },
+  {
+    "word": "içerideki",
+    "start": 15.573,
+    "end": 16.158
+  },
+  {
+    "word": "spiral",
+    "start": 16.178,
+    "end": 16.423
+  },
+  {
+    "word": "hat",
+    "start": 16.443,
+    "end": 16.576
+  },
+  {
+    "word": "aslında",
+    "start": 16.596,
+    "end": 16.955
+  },
+  {
+    "word": "sürekli",
+    "start": 16.975,
+    "end": 17.334
+  },
+  {
+    "word": "dönen",
+    "start": 17.354,
+    "end": 17.6
+  },
+  {
+    "word": "yapay",
+    "start": 17.62,
+    "end": 17.865
+  },
+  {
+    "word": "bir",
+    "start": 17.885,
+    "end": 18.018
+  },
+  {
+    "word": "yokuştur.",
+    "start": 18.038,
+    "end": 18.435
+  },
+  {
+    "word": "Su,",
+    "start": 18.575,
+    "end": 18.737
+  },
+  {
+    "word": "borunun",
+    "start": 18.807,
+    "end": 19.166
+  },
+  {
+    "word": "içinde",
+    "start": 19.186,
+    "end": 19.545
+  },
+  {
+    "word": "hapsolup",
+    "start": 19.565,
+    "end": 19.924
+  },
+  {
+    "word": "yukarı",
+    "start": 19.944,
+    "end": 20.302
+  },
+  {
+    "word": "doğru",
+    "start": 20.322,
+    "end": 20.568
+  },
+  {
+    "word": "yuvarlanır.",
+    "start": 20.588,
+    "end": 21.098
+  },
+  {
+    "word": "Yerçekimini",
+    "start": 21.238,
+    "end": 21.823
+  },
+  {
+    "word": "hileyle",
+    "start": 21.843,
+    "end": 22.202
+  },
+  {
+    "word": "yenen",
+    "start": 22.222,
+    "end": 22.468
+  },
+  {
+    "word": "dahiyane",
+    "start": 22.488,
+    "end": 22.96
+  },
+  {
+    "word": "silindir,",
+    "start": 22.98,
+    "end": 23.368
+  },
+  {
+    "word": "akışkanlar",
+    "start": 23.438,
+    "end": 23.91
+  },
+  {
+    "word": "mekaniğinin",
+    "start": 23.93,
+    "end": 24.515
+  },
+  {
+    "word": "ilk",
+    "start": 24.535,
+    "end": 24.668
+  },
+  {
+    "word": "adımı",
+    "start": 24.688,
+    "end": 25.047
+  },
+  {
+    "word": "oldu.",
+    "start": 25.067,
+    "end": 25.351
+  },
+  {
+    "word": "Suyu",
+    "start": 25.491,
+    "end": 25.736
+  },
+  {
+    "word": "yokuş",
+    "start": 25.756,
+    "end": 26.002
+  },
+  {
+    "word": "yukarı",
+    "start": 26.022,
+    "end": 26.381
+  },
+  {
+    "word": "akıtan",
+    "start": 26.401,
+    "end": 26.76
+  },
+  {
+    "word": "bu",
+    "start": 26.78,
+    "end": 26.913
+  },
+  {
+    "word": "basit",
+    "start": 26.933,
+    "end": 27.178
+  },
+  {
+    "word": "mekanizma,",
+    "start": 27.198,
+    "end": 27.699
+  },
+  {
+    "word": "günümüzde",
+    "start": 27.769,
+    "end": 28.241
+  },
+  {
+    "word": "hala",
+    "start": 28.261,
+    "end": 28.507
+  },
+  {
+    "word": "tarım",
+    "start": 28.527,
+    "end": 28.773
+  },
+  {
+    "word": "sulama",
+    "start": 28.793,
+    "end": 29.152
+  },
+  {
+    "word": "sistemlerinde",
+    "start": 29.172,
+    "end": 29.757
+  },
+  {
+    "word": "ve",
+    "start": 29.777,
+    "end": 29.909
+  },
+  {
+    "word": "endüstriyel",
+    "start": 29.929,
+    "end": 30.401
+  },
+  {
+    "word": "fabrikalarda",
+    "start": 30.421,
+    "end": 31.006
+  },
+  {
+    "word": "yaygın",
+    "start": 31.026,
+    "end": 31.272
+  },
+  {
+    "word": "olarak",
+    "start": 31.292,
+    "end": 31.651
+  },
+  {
+    "word": "kullanılmaktadır.",
+    "start": 31.671,
+    "end": 32.408
+  }
+]
