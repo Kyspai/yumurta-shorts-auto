@@ -48,15 +48,19 @@ export async function generateStoryFromTopic(rootDir, topicArg = null) {
     throw new Error(`Yeni hikaye uretmek icin GEMINI_API_KEY gerekli (${chosen.slug}).`);
   }
 
-  // Analitik geri bildirim: en cok izlenen/paylasilan onceki kanca stilini prompt'a besle
+  // Analitik geri bildirim: en yuksek izlenme/begeni/retention alan onceki kancayi prompt'a besle
   let analyticsHint = '';
   const anPath = path.join(rootDir, 'out_analytics.json');
   if (fs.existsSync(anPath)) {
     try {
       const an = JSON.parse(fs.readFileSync(anPath, 'utf8'));
-      const best = (an.instagram || []).sort((a, b) => (b.views + b.shares * 10) - (a.views + a.shares * 10))[0];
-      if (best && best.title) {
-        analyticsHint = `\nKAZANAN PERFORMANS REFERANSI (bu kanca ritmini ornek al): "${best.title}" (views=${best.views}, shares=${best.shares})\n`;
+      const ytList = (an.youtube?.videos || []).filter((v) => v.privacy === 'public' && v.views >= 200);
+      const bestYt = ytList.sort((a, b) => ((b.avgViewPct || 0) * 20 + b.likeRate * 500 + b.views) - ((a.avgViewPct || 0) * 20 + a.likeRate * 500 + a.views))[0];
+      const bestIg = (an.instagram || []).sort((a, b) => (b.likes || 0) - (a.likes || 0))[0];
+      if (bestYt) {
+        analyticsHint = `\nKAZANAN YOUTUBE REFERANSI (bu merak ritmini as): "${bestYt.title}" (izlenme=${bestYt.views}, begeniOrani=%${bestYt.likeRate}${bestYt.avgViewPct ? `, izlemeTutma=%${bestYt.avgViewPct.toFixed(1)}` : ''})\n`;
+      } else if (bestIg && bestIg.title) {
+        analyticsHint = `\nKAZANAN PERFORMANS REFERANSI (bu kanca ritmini ornek al): "${bestIg.title}" (likes=${bestIg.likes})\n`;
       }
     } catch {}
   }
@@ -79,18 +83,18 @@ ANLATIM TARZI (her video farkli tarzda olmali): ${styleGuide}${analyticsHint}${h
 
 KATI KURALLAR:
 1. Metin AKICI, DOGAL VE KURALLI TURKCE olsun (Ozne-Nesne-Yuklem). ASLA devrik cumle, ASLA ceviriden bozma yapay ifade kullanma!
-2. Uzunluk: 85-98 kelime (32-38 saniye), 8-9 kisa ve vurucu cumle.
-3. Ilk kelime 0.0 sn, selam/giris yok. Ilk cumle dogrudan merak kancasi olsun.
+2. SIKI VIRAL UZUNLUK: Tam 68-80 kelime (25-30 saniye), 7-8 cok kisa, nefes aldirmayan, vurucu cumle. Uzatma!
+3. Ilk kelime 0.0 sn, selam/giris yok. Ilk cumle izleyiciyi durduran sert bir sasirtma veya ters kose olsun.
 4. Metnin bir yerinde dinleyiciyi icine ceken dogal bir "Bakın," gecisi bulunsun (ama klise kalip tekrari yapma).
 5. Bir karakterin kisa tepki/itiraz repligi tirnak icinde olsun.
 6. Celiskili tarih/rakam verme ("275" yerine "yuzlerce").
-7. DOGAL DONGU: Son cumle devrik olmadan dogal sekilde ilk cumlenin basina anlamca akiskan baglansin (hep ayni "iste tam da bu yuzden" klisesini kullanma, konuya ozel dogal baglanti kur).
+7. YORUM TETIKLEYEN FINAL + DOGAL DONGU: Sondan bir onceki cumlede gercegi patlat, son cumlede ise izleyiciye yorum yazdiracak cok kisa, dogal bir soru sor (ornek: "Sence bunu bugun kac kisi akil edebilirdi?" veya "Sen olsan aynisini yapar miydin?").
 8. Yalnizca asagidaki JSON formatini dondur:
 {
   "script": "...",
   "hook_candidates": ["<aday 1>", "<aday 2>", "<aday 3>"],
   "facts": ["...", "..."],
-  "hook_card": "<kapak ve ilk 2 saniye icin 3-5 kelimelik vurucu baslik>",
+  "hook_card": "<ilk karede ekranda gorunecek 3-5 kelimelik MERAK SORUSU, orn: 'BU BETON NEDEN ERIMIYOR?'>",
   "youtube_title": "... #shorts",
   "youtube_description": "...",
   "instagram_caption": "<merak uyandiran kisa aciklama + tarih meraklisi arkadasina gonder tarzinda dogal DM paylasim daveti>",
@@ -147,7 +151,7 @@ KATI KURALLAR:
           model: pm,
           contents: [{
             parts: [{
-              text: `Sen usta bir Turkce belgesel metin editorusun. Asagidaki metindeki TUM devrik cumleleri, anlatim bozukluklarini ve yapay AI ifadelerini (uzun tire, "sadece X degil ayni zamanda Y" klisesi, vaaz tonu) temizle; dogal, kuralli (Ozne-Nesne-Yuklem), akici ve ilk yarim saniyede yakalayan bir Turkceye cevir. Uzunluk mutlaka 85 ile 98 kelime arasinda olsun. "Bakın," gecisini koru. Sadece duzeltilmis metni duz yazi olarak dondur:\n\n${data.script}`
+              text: `Sen usta bir Turkce belgesel metin editorusun. Asagidaki metindeki TUM devrik cumleleri, anlatim bozukluklarini ve yapay AI ifadelerini (uzun tire, "sadece X degil ayni zamanda Y" klisesi, vaaz tonu) temizle; dogal, kuralli (Ozne-Nesne-Yuklem), akici ve ilk yarim saniyede yakalayan bir Turkceye cevir. Uzunluk mutlaka 68 ile 82 kelime arasinda (25-30 sn) olsun. "Bakın," gecisini ve sondaki kisa yorum sorusunu koru. Sadece duzeltilmis metni duz yazi olarak dondur:\n\n${data.script}`
             }]
           }]
         });
@@ -156,7 +160,7 @@ KATI KURALLAR:
     }
     const cleaned = cleanAiTells((polish?.text || '').trim().replace(/^["']|["']$/g, ''));
     const cwc = cleaned.split(/\s+/).filter(Boolean).length;
-    if (cwc >= 78 && cwc <= 112) {
+    if (cwc >= 62 && cwc <= 90) {
       data.script = cleaned;
       wc = cwc;
       console.log(`[generate_story] Turkce editor + AI-izi temizligi tamamlandi (${wc} kelime).`);
