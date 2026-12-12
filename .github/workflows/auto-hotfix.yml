@@ -18,6 +18,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.MEDIA_GH_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -57,12 +59,17 @@ jobs:
         run: |
           git config user.name "yumurta-hotfix-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add engine/ tools/ qa/ publish/ topics.json .github/
-          git diff --cached --quiet || (git commit -m "hotfix: auto-remediate failed run ${{ github.event.workflow_run.id }}" && git pull --rebase && git push)
+          # ASLA .github/ altini commit etme (GitHub workflows izni olmadan push'u reddeder!)
+          git add engine/ tools/ qa/ publish/ topics.json
+          if ! git diff --cached --quiet; then
+            git commit -m "hotfix: auto-remediate failed run ${{ github.event.workflow_run.id }}"
+            git pull --rebase || true
+            git push || echo "Uyari: git push atlandi, yine de yeniden deneme tetikleniyor."
+          fi
           # Prime Time korumasi: sadece 09:00-19:00 UTC (12:00-22:00 TRT) arasinda otomatik yayinla
-          HOUR_UTC=$(date -u +%H)
+          HOUR_UTC=$(date -u +%-H)
           if [ "$HOUR_UTC" -ge 9 ] && [ "$HOUR_UTC" -le 19 ]; then
             gh workflow run auto-short.yml --repo "${{ github.repository }}" -f publish=true -f scale=0.4
           else
-            echo "Gece saati (UTC $HOUR_UTC), otomatik yayin 19:00 TRT Prime Time cron una birakildi."
+            echo "Gece saati (UTC $HOUR_UTC), otomatik yayin 17:30 TRT Prime Time cron una birakildi."
           fi
