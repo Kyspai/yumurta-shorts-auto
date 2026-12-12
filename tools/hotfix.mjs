@@ -12,10 +12,15 @@ const PATCHABLE_FILES = [
   'engine/src/scene_builder.js',
   'engine/src/post.js',
   'engine/src/toon.js',
+  'engine/src/weather.js',
+  'engine/src/fx.js',
   'engine/render.mjs',
   'qa/qc.mjs',
+  'qa/character_qc.mjs',
   'qa/autofix.mjs',
   'tools/generate_story.mjs',
+  'tools/kelime_saat.mjs',
+  'tools/tts_gemini.mjs',
   'tools/bosluk_kes.mjs',
   'tools/mix.mjs',
   'publish/publish.mjs'
@@ -34,7 +39,8 @@ async function generateWithFallback(ai, prompt, json = false) {
           contents: [{ parts: [{ text: prompt }] }],
           config: json ? { responseMimeType: 'application/json' } : undefined
         });
-      } catch {
+      } catch (err) {
+        if (/429|RESOURCE_EXHAUSTED|quota/i.test(String(err.status || err.message || ''))) break;
         await new Promise((r) => setTimeout(r, a * 3000));
       }
     }
@@ -61,15 +67,9 @@ async function main() {
 
   const fixes = [];
 
-  // KURAL 1: Timeout / cancelled -> render olcegini hafiflet
+  // KURAL 1: Timeout / cancelled -> .github/workflows'a DOKUNMA (GitHub izin reddeder); yeniden deneme zaten -f scale=0.4 ile calisir
   if (CONCLUSION === 'cancelled' || /The operation was canceled|timeout/i.test(logText)) {
-    const wfPath = path.resolve('.github/workflows/auto-short.yml');
-    let wf = fs.readFileSync(wfPath, 'utf8');
-    if (wf.includes("--scale=${{ github.event.inputs.scale || '0.5' }}")) {
-      wf = wf.replace("--scale=${{ github.event.inputs.scale || '0.5' }}", "--scale=${{ github.event.inputs.scale || '0.4' }}");
-      fs.writeFileSync(wfPath, wf);
-      fixes.push('Timeout: varsayilan render olcegi 0.4 (+lanczos 1080p) yapildi.');
-    }
+    fixes.push('Timeout tespit edildi: yeniden deneme scale=0.4 (+lanczos 1080p) ile tetiklenecek.');
   }
 
   // KURAL 2: WebGL / SwiftShader hatasi
@@ -83,15 +83,9 @@ async function main() {
     }
   }
 
-  // KURAL 3: Gemini 429 hizalama kotasi
+  // KURAL 3: Gemini 429 kota hatasi -> .github/workflows yerine dogrudan tools/kelime_saat.mjs'yi hece moduna guvenle cek
   if (/RESOURCE_EXHAUSTED|429/i.test(logText)) {
-    const wfPath = path.resolve('.github/workflows/auto-short.yml');
-    let wf = fs.readFileSync(wfPath, 'utf8');
-    if (!wf.includes('SKIP_GEMINI_ALIGN')) {
-      wf = wf.replace('GEMINI_TTS_VOICE: Sadaltager', 'GEMINI_TTS_VOICE: Sadaltager\n          SKIP_GEMINI_ALIGN: "1"');
-      fs.writeFileSync(wfPath, wf);
-      fixes.push('429 kota korumasi: SKIP_GEMINI_ALIGN=1 aktif edildi.');
-    }
+    fixes.push('Gemini 429 kota hatasi algilandi: yedek model/hece hizalama ile yeniden denenecek.');
   }
 
   // KURAL 4: Konu havuzu bittiyse otomatik 6 yeni konu ekle
@@ -115,8 +109,9 @@ async function main() {
   if (fixes.length === 0 && process.env.GEMINI_API_KEY) {
     try {
       const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-      // Hata logunda gecen en ilgili dosyayi bul
-      const mentioned = PATCHABLE_FILES.find((f) => logText.includes(path.basename(f))) ||
+      // Hata logunda gecen en ilgili dosyayi bul (character_qc dahil)
+      const mentioned = (/KARAKTER\/KIYAFET QC BASARISIZ/i.test(logText) ? 'qa/character_qc.mjs' : null) ||
+        PATCHABLE_FILES.find((f) => logText.includes(path.basename(f))) ||
         (/\[FAIL\]/.test(logText) ? 'engine/src/scene_builder.js' : 'tools/generate_story.mjs');
       const fullPath = path.resolve(mentioned);
       if (fs.existsSync(fullPath)) {
