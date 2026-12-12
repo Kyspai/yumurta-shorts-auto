@@ -1,0 +1,387 @@
+[
+  {
+    "word": "Tek",
+    "start": 0,
+    "end": 0.14
+  },
+  {
+    "word": "bir",
+    "start": 0.16,
+    "end": 0.3
+  },
+  {
+    "word": "basınç",
+    "start": 0.32,
+    "end": 0.579
+  },
+  {
+    "word": "hatası",
+    "start": 0.599,
+    "end": 0.976
+  },
+  {
+    "word": "yüzünden",
+    "start": 0.996,
+    "end": 1.373
+  },
+  {
+    "word": "Osmanlı'nın",
+    "start": 1.393,
+    "end": 1.889
+  },
+  {
+    "word": "taş",
+    "start": 1.909,
+    "end": 2.049
+  },
+  {
+    "word": "su",
+    "start": 2.069,
+    "end": 2.209
+  },
+  {
+    "word": "yolları",
+    "start": 2.229,
+    "end": 2.606
+  },
+  {
+    "word": "saniyeler",
+    "start": 2.626,
+    "end": 3.122
+  },
+  {
+    "word": "içinde",
+    "start": 3.142,
+    "end": 3.519
+  },
+  {
+    "word": "patlayabilirdi.",
+    "start": 3.539,
+    "end": 4.317
+  },
+  {
+    "word": "Çoğu",
+    "start": 4.457,
+    "end": 4.716
+  },
+  {
+    "word": "insan",
+    "start": 4.736,
+    "end": 4.995
+  },
+  {
+    "word": "suyun",
+    "start": 5.015,
+    "end": 5.273
+  },
+  {
+    "word": "yokuş",
+    "start": 5.293,
+    "end": 5.552
+  },
+  {
+    "word": "yukarı",
+    "start": 5.572,
+    "end": 5.949
+  },
+  {
+    "word": "insan",
+    "start": 5.969,
+    "end": 6.227
+  },
+  {
+    "word": "gücüyle",
+    "start": 6.247,
+    "end": 6.625
+  },
+  {
+    "word": "taşındığını",
+    "start": 6.645,
+    "end": 7.259
+  },
+  {
+    "word": "sanır.",
+    "start": 7.279,
+    "end": 7.583
+  },
+  {
+    "word": "Oysa",
+    "start": 7.723,
+    "end": 7.982
+  },
+  {
+    "word": "şehirde",
+    "start": 8.002,
+    "end": 8.379
+  },
+  {
+    "word": "tek",
+    "start": 8.399,
+    "end": 8.539
+  },
+  {
+    "word": "bir",
+    "start": 8.559,
+    "end": 8.699
+  },
+  {
+    "word": "elektrik",
+    "start": 8.719,
+    "end": 9.096
+  },
+  {
+    "word": "motoru",
+    "start": 9.116,
+    "end": 9.494
+  },
+  {
+    "word": "bile",
+    "start": 9.514,
+    "end": 9.772
+  },
+  {
+    "word": "yoktu.",
+    "start": 9.792,
+    "end": 10.097
+  },
+  {
+    "word": "Mimar",
+    "start": 10.237,
+    "end": 10.495
+  },
+  {
+    "word": "Sinan",
+    "start": 10.515,
+    "end": 10.774
+  },
+  {
+    "word": "tepelere",
+    "start": 10.794,
+    "end": 11.29
+  },
+  {
+    "word": "taş",
+    "start": 11.31,
+    "end": 11.45
+  },
+  {
+    "word": "su",
+    "start": 11.47,
+    "end": 11.61
+  },
+  {
+    "word": "kuleleri",
+    "start": 11.63,
+    "end": 12.125
+  },
+  {
+    "word": "dikti.",
+    "start": 12.145,
+    "end": 12.45
+  },
+  {
+    "word": "Bakın,",
+    "start": 12.59,
+    "end": 12.881
+  },
+  {
+    "word": "kapalı",
+    "start": 12.951,
+    "end": 13.329
+  },
+  {
+    "word": "boruda",
+    "start": 13.349,
+    "end": 13.726
+  },
+  {
+    "word": "hızlanan",
+    "start": 13.746,
+    "end": 14.123
+  },
+  {
+    "word": "su",
+    "start": 14.143,
+    "end": 14.283
+  },
+  {
+    "word": "indiği",
+    "start": 14.303,
+    "end": 14.68
+  },
+  {
+    "word": "derinlik",
+    "start": 14.7,
+    "end": 15.077
+  },
+  {
+    "word": "sayesinde",
+    "start": 15.097,
+    "end": 15.593
+  },
+  {
+    "word": "karşı",
+    "start": 15.613,
+    "end": 15.871
+  },
+  {
+    "word": "tepeye",
+    "start": 15.891,
+    "end": 16.269
+  },
+  {
+    "word": "aynı",
+    "start": 16.289,
+    "end": 16.547
+  },
+  {
+    "word": "hizaya",
+    "start": 16.567,
+    "end": 16.944
+  },
+  {
+    "word": "tırmanıyordu.",
+    "start": 16.964,
+    "end": 17.624
+  },
+  {
+    "word": "Dönemin",
+    "start": 17.764,
+    "end": 18.142
+  },
+  {
+    "word": "yabancı",
+    "start": 18.162,
+    "end": 18.539
+  },
+  {
+    "word": "elçileri",
+    "start": 18.559,
+    "end": 19.054
+  },
+  {
+    "word": "orada",
+    "start": 19.074,
+    "end": 19.452
+  },
+  {
+    "word": "gizli",
+    "start": 19.472,
+    "end": 19.73
+  },
+  {
+    "word": "bir",
+    "start": 19.75,
+    "end": 19.89
+  },
+  {
+    "word": "çark",
+    "start": 19.91,
+    "end": 20.05
+  },
+  {
+    "word": "var",
+    "start": 20.07,
+    "end": 20.21
+  },
+  {
+    "word": "diyerek",
+    "start": 20.23,
+    "end": 20.607
+  },
+  {
+    "word": "kuleleri",
+    "start": 20.627,
+    "end": 21.123
+  },
+  {
+    "word": "aradı.",
+    "start": 21.143,
+    "end": 21.566
+  },
+  {
+    "word": "Osmanlı",
+    "start": 21.706,
+    "end": 22.083
+  },
+  {
+    "word": "bileşik",
+    "start": 22.103,
+    "end": 22.48
+  },
+  {
+    "word": "kaplar",
+    "start": 22.5,
+    "end": 22.759
+  },
+  {
+    "word": "prensibiyle",
+    "start": 22.779,
+    "end": 23.275
+  },
+  {
+    "word": "elektriksiz",
+    "start": 23.295,
+    "end": 23.79
+  },
+  {
+    "word": "hidrolik",
+    "start": 23.81,
+    "end": 24.188
+  },
+  {
+    "word": "bir",
+    "start": 24.208,
+    "end": 24.348
+  },
+  {
+    "word": "şebeke",
+    "start": 24.368,
+    "end": 24.745
+  },
+  {
+    "word": "kurmuştu.",
+    "start": 24.765,
+    "end": 25.188
+  },
+  {
+    "word": "Sence",
+    "start": 25.328,
+    "end": 25.586
+  },
+  {
+    "word": "bugünün",
+    "start": 25.606,
+    "end": 25.984
+  },
+  {
+    "word": "mühendisleri",
+    "start": 26.004,
+    "end": 26.618
+  },
+  {
+    "word": "elektriksiz",
+    "start": 26.638,
+    "end": 27.133
+  },
+  {
+    "word": "aynı",
+    "start": 27.153,
+    "end": 27.412
+  },
+  {
+    "word": "sistemi",
+    "start": 27.432,
+    "end": 27.809
+  },
+  {
+    "word": "kurabilir",
+    "start": 27.829,
+    "end": 28.325
+  },
+  {
+    "word": "miydi?",
+    "start": 28.345,
+    "end": 28.649
+  }
+]
